@@ -114,20 +114,20 @@ G.DREAMS={
 G.dreamP=()=>{const s=G.get(),D=G.DREAMS[s.ch];return D?Math.max(0,Math.min(1,D.p(s))):0};
 G.dreamDone=()=>G.dreamP()>=1;
 const SIG={
- eng:[`Золоті руки`,`Самі ремонтуєте приміщення й техніку: наступне відкриття чи розширення справи на 40% дешевше.`,s=>{s.flags.sigDisc=1;return `Тиждень у гаражі з паяльником і фарбою. Наступна справа обійдеться на 40% дешевше.`}],
- tch:[`Випускники`,`Колишні учні тепер працюють скрізь: зв'язки +6, вигідне замовлення, освіта дітей +5.`,s=>{s.ties+=6;s.edu+=5;if(s.orders.length<4)G.newOrder(1.6);return `«Ірино Петрівно, для вас — що завгодно!» Колишній учень тепер завідує складом у порту.`}],
- box:[`Розмова по-чоловічому`,`Самі «пояснюєте» рекету, що до вас не варто ходити: увага −40.`,s=>{s.heat-=40;s.hp-=4;return `Ви прийшли на «стрілку» самі, без зброї. Вас вислухали. Більше не приходили.`}],
- frm:[`Повний погріб`,`Відкриваєте запаси: їжа +30, паливо +8, і сусіди беруть сало в борг до зарплати.`,s=>{s.food+=30;s.fuel+=8;s.ties+=2;return `Погріб відчинено. Пів під'їзду тепер вам винні — і вдячні.`}],
- cop:[`Позика під слово`,`Старі знайомі позичають без відсотків. Повернути через 13 тижнів.`,s=>{const a=Math.round(Math.max(200,est(s)*5)/10)*10;s.usd+=a;s.flags.copDebt=a;G.sched('sig_cop',13);return `${G.usd(a)} під чесне слово. Через 13 тижнів — віддати.`}],
- gal:[`Великий рейс`,`Мішки імпортного товару від знайомих оптовиків у кредит довіри.`,s=>{const gs=Object.keys(G.GOODS).filter(k=>G.GOODS[k].ab&&G.GOODS[k].y<=yr(s));let t=0;for(let i=0;i<3;i++){const k=pick(gs);const q=Math.max(2,Math.round(Math.max(60,est(s)*1.5)/G.GOODS[k].p/3));s.inv[k]+=q;t+=q}return `Стамбульські оптовики передали ${t} одиниць товару «на слово». Продайте на базарі.`}],
- nat:[`Аудит`,`Переглядаєте всі баланси: увага −20, ділова +6 і точний прогноз, коли лусне піраміда.`,s=>{s.heat-=20;s.repB+=6;const P=Object.keys(s.pyr).filter(k=>!s.pyr[k].dead).map(k=>`«${G.PYR[k].n}» лусне приблизно через ${Math.max(1,s.pyr[k].crash-s.w)} тиж.`);return `Ви звели всі цифри. ${P.length?P.join(' '):'Пірамід у місті вже немає.'}`}],
- les:[`Салонні плітки`,`Клієнтки розповідають, що завтра подорожчає: ціна на ваш товар ×1,6 цього тижня, зв'язки +3.`,s=>{const have=Object.keys(G.GOODS).filter(k=>s.inv[k]>0);const g=have.length?have.sort((a,b)=>s.inv[b]*s.px[b]-s.inv[a]*s.px[a])[0]:pick(G.availGoods());s.mod={id:'hot',g,m:1.6,t:`Салонні плітки`,d:`«${G.GOODS[g].n}» цього тижня розхоплюють: ціна ×1,6.`};s.ties+=3;return `Між фарбуванням і манікюром ви дізнались, що «${G.GOODS[g].n}» цього тижня йдуть утридорога.`}]
+ eng:[`Золоті руки`,s=>`Тиждень у гаражі з інструментами: наступне відкриття чи розширення будь-якої справи коштуватиме на 40% менше.`,s=>{s.flags.sigDisc=1;return `Тиждень у гаражі з паяльником і фарбою. Наступна справа обійдеться на 40% дешевше.`}],
+ tch:[`Випускники`,s=>`Колишні учні допомагають: зв'язки +6, освіта дітей +5 і нове замовлення з оплатою в 1,6 раза вищою за звичайну.`,s=>{s.ties+=6;s.edu+=5;if(s.orders.length<4)G.newOrder(1.6);return `«Ірино Петрівно, для вас — що завгодно!» Колишній учень тепер завідує складом у порту.`}],
+ box:[`Розмова по-чоловічому`,s=>`Ідете на «стрілку» самі: увага рекету −40 (зараз ${Math.round(s.heat)}), здоров'я −4.`,s=>{s.heat-=40;s.hp-=4;return `Ви прийшли на «стрілку» самі, без зброї. Вас вислухали. Більше не приходили.`}],
+ frm:[`Повний погріб`,s=>`Відкриваєте погріб: їжа +30 (≈ 7 тижнів для сім'ї), паливо +8, зв'язки +2 — сусіди беруть сало в борг.`,s=>{s.food+=30;s.fuel+=8;s.ties+=2;return `Погріб відчинено. Пів під'їзду тепер вам винні — і вдячні.`}],
+ cop:[`Позика під слово`,s=>`Старі знайомі позичають ${G.usd(Math.round(Math.max(200,est(s)*5)/10)*10)} без відсотків. Повернути через 13 тижнів, інакше впаде ділова репутація.`,s=>{const a=Math.round(Math.max(200,est(s)*5)/10)*10;s.usd+=a;s.flags.copDebt=a;G.sched('sig_cop',13);return `${G.usd(a)} під чесне слово. Через 13 тижнів — віддати.`}],
+ gal:[`Великий рейс`,s=>`Без поїздки й без грошей: стамбульські оптовики передають 3 партії імпортного товару на ≈ ${G.usd(Math.round(Math.max(60,est(s)*1.5)))} за базарними цінами. Продасте у вкладці «Базар».`,s=>{const gs=Object.keys(G.GOODS).filter(k=>G.GOODS[k].ab&&G.GOODS[k].y<=yr(s));let t=0;for(let i=0;i<3;i++){const k=pick(gs);const q=Math.max(2,Math.round(Math.max(60,est(s)*1.5)/G.GOODS[k].p/3));s.inv[k]+=q;t+=q}return `Стамбульські оптовики передали ${t} одиниць товару «на слово». Продайте на базарі.`}],
+ nat:[`Аудит`,s=>`Зводите всі баланси: увага рекету −20, ділова репутація +6 і точна дата, коли лусне кожна піраміда в місті.`,s=>{s.heat-=20;s.repB+=6;const P=Object.keys(s.pyr).filter(k=>!s.pyr[k].dead).map(k=>`«${G.PYR[k].n}» лусне приблизно через ${Math.max(1,s.pyr[k].crash-s.w)} тиж.`);return `Ви звели всі цифри. ${P.length?P.join(' '):'Пірамід у місті вже немає.'}`}],
+ les:[`Салонні плітки`,s=>`Клієнтки підказують, що розхоплюють: ваш найцінніший товар цього тижня продасться в 1,6 раза дорожче. Зв'язки +3.`,s=>{const have=Object.keys(G.GOODS).filter(k=>s.inv[k]>0);const g=have.length?have.sort((a,b)=>s.inv[b]*s.px[b]-s.inv[a]*s.px[a])[0]:pick(G.availGoods());s.mod={id:'hot',g,m:1.6,t:`Салонні плітки`,d:`«${G.GOODS[g].n}» цього тижня розхоплюють: ціна ×1,6.`};s.ties+=3;return `Між фарбуванням і манікюром ви дізнались, що «${G.GOODS[g].n}» цього тижня йдуть утридорога.`}]
 };
 G.SIG=SIG;
 G.ACTS.unshift({id:'sig',c:1,sig:1,n:()=>`★ ${SIG[G.get().ch][0]}`,vis:()=>!!SIG[G.get().ch],
- d:()=>`${SIG[G.get().ch][1]} Раз на пів року.`,
- ok:()=>{const s=G.get();const l=26-(s.w-(s.sigW||-99));return l>0?`Знову через ${l} тиж.`:null},
- fx:()=>{const s=G.get();s.sigW=s.w;return SIG[s.ch][2](s)}});
+ d:()=>{const s=G.get(),x=SIG[s.ch][1],l=26-(s.w-(s.sigW||-99));return `${typeof x==='function'?x(s):x} ${l>0?`Наступного разу — з ${G.dateOf(Math.min(G.LAST,s.w+l))}.`:`Можна раз на 26 тижнів, зараз — доступно.`}`},
+ ok:()=>{const s=G.get();const l=26-(s.w-(s.sigW||-99));return l>0?`знову з ${G.dateOf(Math.min(G.LAST,s.w+l))}`:null},
+ fx:()=>{const s=G.get();s.sigW=s.w;const r=SIG[s.ch][2](s);return `${r} Наступного разу — з ${G.dateOf(Math.min(G.LAST,s.w+26))}.`}});
 E.sig_cop={t:`Час віддавати`,x:s=>`Старі знайомі нагадують про позику: ${G.usd(s.flags.copDebt||0)}.`,
  ch:[{t:`Віддати`,req:s=>s.usd<(s.flags.copDebt||0)?`Не вистачає`:null,fx:s=>{s.usd-=s.flags.copDebt||0;s.flags.copDebt=0;s.ties+=3;s.repB+=4;return `Віддали день у день. Наступного разу дадуть більше.`}},
   {t:`Попросити відстрочку`,fx:s=>{s.flags.copDebt=Math.round((s.flags.copDebt||0)*1.3);G.sched('sig_cop',6);s.repB-=6;s.ties-=3;return `Дали, але подивились інакше.`}}]};
@@ -214,3 +214,9 @@ G.shareGrid=()=>{const s=G.get();if(!s)return '';const g=(s.mode==='full'?s.st.y
 })();
 
 (function(){const G=(typeof window!=='undefined'?window:globalThis).G;const a=G.ACTS.find(x=>x.id==='guard');if(a){const f=a.fx;a.fx=()=>{const s=G.get(),r=f();if(G.u.R()<.6)s.repC-=1;return r}}})();
+/* У режимі «15 хвилин» другий тиждень ходу — м'якший: гравець не мав дій, тож втрати настрою, здоров'я й стосунків удвічі менші */
+(function(){const G=(typeof window!=='undefined'?window:globalThis).G;const opw=G.processWeek;
+G.processWeek=(sum,away)=>{const s=G.get();if(!s._half)return opw(sum,away);
+ const m0=s.mood,h0=s.hp,r0=Object.assign({},s.rel);opw(sum,away);if(s.over&&s.over!=='win'){}
+ if(s.mood<m0)s.mood+=Math.round((m0-s.mood)*.6);if(s.hp<h0)s.hp+=Math.round((h0-s.hp)*.6);
+ for(const k in s.rel)if(s.rel[k]<r0[k])s.rel[k]+=Math.round((r0[k]-s.rel[k])*.6);G.norm()};})();

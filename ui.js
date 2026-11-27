@@ -84,7 +84,7 @@ function hud(pct){
  return `<div class="gas">${gauge('money','cash','Гроші',G.usdC(liq),msub,null,'',stack)}${gauge('fam','mood',"Сім'я",famH,fsub,famH,famH<35?'bad':famH<50?'warn':'')}${gauge('hp','hp',"Здоров'я",S.hp,hsub,S.hp,S.hp<35?'bad':S.hp<55?'warn':'')}${gauge('risk','heat','Ризик',rw[0],rsub,rk,rw[1])}</div>
  <div class="hrow"><div class="enrow" data-s="en" data-info="en"><small>Сили</small><div class="en">${Array.from({length:Math.max(mx,S.en)},(_,i)=>`<i class="${i<S.en?'':'off'}"></i>`).join('')}</div></div>${D&&(S.unl&&S.unl.dream||S.w>=3)?`<div class="dream" data-info="dream"><small>Мрія</small><b>${D.n}</b><div class="bar"><i style="width:${dp}%"></i></div></div>`:''}</div>
  ${g0?`<button class="goalline" data-more><span><b>Завдання ${gdone}/${S.goals.length}</b> · ${G.goalText(g0)}</span><em>${g0.dl-S.w<=1?'останній тиждень':'ще '+(g0.dl-S.w)+' тиж'}</em></button>`:''}
- <button class="morebtn" data-more aria-expanded="${!!meta.more}">${meta.more?'Сховати показники ▴':'Усі показники, репутація, завдання ▾'}</button>`;
+ <button class="morebtn" data-more aria-expanded="${!!meta.more}">${meta.more?'Згорнути ▴':'Запаси, репутація, статус і всі завдання ▾'}</button>`;
 }
 let meltW=0,lastLiq=null;
 const mini=(n,v,bad,k)=>`<div class="mini" data-info="${k}"><small>${n}</small><div class="bar${bad?' bad':''}"><i style="width:${v}%"></i></div><b>${v}</b></div>`;
@@ -93,8 +93,8 @@ function render(){
  const w=Math.min(S.w,G.LAST),y=G.yearOf(w);
  const pct=(S.rate/S.lastRate-1)*100;
  $('#scene').innerHTML=scene()+`<div class="ticker">$1 = ${G.cmp(S.rate)} ${G.cur()}${S.w>1?`<em class="${pct<0?'dn':''}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1)}%</em>`:''}</div><div class="ticker r">Статок ${G.usdC(G.worth())}</div><div class="me" data-info="mood" title="Ваш персонаж: настрій сім'ї">${G.ART.portrait(S.ch,G.ART.moodOf(S))}</div><div class="ticker d"><b>${y}, тиждень ${G.wyOf(w)}</b> · ${G.dateOf(w)}${S.city&&S.city!=='home'?' · '+G.cityR().n:''}</div>`;
- $('#news').innerHTML=`<b class="tvl">УТ-1</b><span>${esc(S.news||'')}</span>`;
- $('#mod').innerHTML=S.mod?`<b>Цей тиждень: ${S.mod.t}.</b> ${S.mod.d}`:'<b>Цей тиждень:</b> без несподіванок.';
+ $('#news').innerHTML=`<b class="tvl">НОВИНИ</b><span>${esc(S.news||'')}</span>`;$('#news').dataset.info='news';
+ $('#mod').innerHTML=S.mod?`<b>Особливість тижня — ${S.mod.t}:</b> ${S.mod.d}`:'';$('#mod').hidden=!S.mod;$('#news').classList.toggle('solo',!S.mod);
  const H=S.hints?G.hints():[];
  $('#hint').hidden=!H.length;if(H.length){hintI%=H.length;$('#hint').innerHTML=`<b>Порада</b><span>${H[hintI]}</span>${H.length>1?`<button class="lnk" data-hintnext>ще ${H.length-1}</button>`:''}`}
  const winter=G.season(w)==='winter',mx=G.maxEn();
@@ -103,12 +103,11 @@ function render(){
  $('#more').hidden=!meta.more;
  const vals={cash:S.cash,usd:S.usd,food:S.food,fuel:S.fuel,hp:S.hp,mood:S.mood,heat:S.heat,ties:S.ties};
  const tier=G.TIERS[G.tier(S.ties)][1];
- $('#stats').innerHTML=stat('cash',G.isGrn()?'Гривні':'Купони',G.cmp(S.cash),`≈ ${G.usdC(S.cash/S.rate)}`)+stat('usd','Долари',G.usdC(S.usd),S.bank||S.loan?`${S.bank?'банк '+G.usdC(S.bank):''}${S.loan?' борг '+G.usdC(S.loan):''}`:'')+
-  stat('food','Їжа, пайків',S.food,`на ${Math.floor(S.food/4)} тиж`)+
-  stat('fuel','Паливо',S.fuel,winter?'зима: потрібно':'')+stat('hp',`Здоров'я`,S.hp,'',S.hp,S.hp<40)+stat('mood',`Настрій сім'ї`,S.mood,S.mood>=80?'+1 сила':S.mood<30?'−1 сила':'',S.mood,S.mood<35)+
+ $('#stats').innerHTML=stat('food','Їжа, пайків',S.food,`на ${Math.floor(S.food/4)} тиж`)+
+  stat('fuel','Паливо',S.fuel,winter?'зима: потрібно':'')+
   stat('heat','Увага рекету',S.heat,'',S.heat,true)+stat('ties',`Зв'язки`,S.ties,tier)+
-  `<div class="st" data-s="en" data-info="en"><small>Сили</small><div class="en">${Array.from({length:Math.max(mx,S.en)},(_,i)=>`<i class="${i<S.en?'':'off'}"></i>`).join('')}</div><em>макс. ${mx}</em></div>`;
- for(const k in vals){const el=document.querySelector(`[data-s="${k}"]`);if(prev[k]!=null&&prev[k]!==vals[k]){const up=k==='heat'?vals[k]<prev[k]:vals[k]>prev[k];el.classList.add('flash');if(!up)el.classList.add('dn')}}
+  (S.bank||S.loan?stat('usd','Банк і борги',S.bank?G.usdC(S.bank):'—',S.loan?'борг '+G.usdC(S.loan):''):'');
+ for(const k in vals){const el=document.querySelector(`[data-s="${k}"]`);if(el&&prev[k]!=null&&prev[k]!==vals[k]){const up=k==='heat'?vals[k]<prev[k]:vals[k]>prev[k];el.classList.add('flash');if(!up)el.classList.add('dn')}}
  prev=vals;
  const rk=S.rank,nx=G.RANKS[rk+1],wv=G.worth();
  const rp=nx?Math.max(0,Math.min(100,(wv-G.RANKS[rk][0])/(nx[0]-G.RANKS[rk][0])*100)):100;
@@ -140,14 +139,14 @@ function nowList(){const L=[],y=G.yearOf(S.w),ra=Object.values(S.rel).reduce((a,
  if(y<1996&&S.cash/S.rate>25)add(`Обміняти купони на долари`,`купони тануть щотижня`,'data-t="money"');
  for(const k in G.BIZ){const nx=G.bizNext(k);if(nx&&!nx.why&&S.usd>=nx.c*1.1&&S.usd>150){add(`Відкрити «${nx.L.n}»`,`вистачає грошей — це щотижневий дохід`,'data-t="biz"');break}}
  {const la=G.legacyAvail?G.legacyAvail().filter(l=>!(S.legacy&&S.legacy[l.id])&&S.usd>=l.c*1.3):[];if(la.length&&G.yearOf(S.w)>=1996)add(`Справа життя: ${la[0].n}`,`вистачає грошей — це лишиться після вас`,'data-t="family"')}
- if(can('sig'))add(`${G.SIG[S.ch][0]} ★`,`ваша фірмова дія, раз на пів року`,'data-act="sig"');
+ if(can('sig')){const x=G.SIG[S.ch][1];add(`${G.SIG[S.ch][0]} ★`,`фірмова дія: ${(typeof x==='function'?x(S):x).replace(/^./,c=>c.toLowerCase())}`,'data-act="sig"')}
  if(G.nBiz()&&can('manage')&&!S.manage)add(`Об'їхати свої точки`,`дохід справ ×1,25 цього тижня`,'data-act="manage"');
  const ca=G.CHARS[S.ch].act;if(ca&&can(ca))add(G.ACTS.find(x=>x.id===ca).n(),`ваш власний заробіток`,`data-act="${ca}"`);
  if(can('job'))add(G.ACTS.find(x=>x.id==='job').n(),`зарплата, якщо пощастить`,'data-act="job"');
  if(S.edu<55&&can('kids'))add(`Уроки з дітьми`,`освіта дітей падає`,'data-act="kids"');
  if(can('dacha'))add(`Дача`,`їжа чи паливо без грошей`,'data-act="dacha"');
  return L}
-const grp=(id,h,body,open)=>`<details class="grp" data-grp="${id}" ${(meta.grp&&meta.grp[id]!=null?meta.grp[id]:open)?'open':''}><summary class="gh4">${h}</summary>${body}</details>`;
+const grp=(id,h,body)=>`<section class="grp" data-grp="${id}"><h4 class="gh4">${h}</h4>${body}</section>`;
 const UNL=[['net',s=>s.w>=5||s.ties>=3,`Нетворкінг`,`зв'язки дають дохід, знижки й захист — вкладка «Дії»`],['trip',s=>s.w>=8||s.usd>=40,`Поїздки за кордон`,`човником до Польщі й Туреччини — вкладка «Дії»`],['fun',s=>s.w>=4,`Ярмарок і ігри`,`раз на тиждень — ярмарок у ДК і міні-ігри`],['dream',s=>s.w>=3,`Мрія вашого героя`,`її видно на головному екрані, а фірмова дія ★ — у «Діях»`],['stk',s=>Object.keys(s.stk||{}).length>0,`Вкладиші «Турбо»`,`колекція — у вкладці «Журнал»`]];
 function unl(){const o={};S.unl=S.unl||{};for(const [k,f,n,d] of UNL){const v=S.unl[k]||(f(S)?1:0);if(v&&!S.unl[k]){S.unl[k]=1;if(S.w>1)setTimeout(()=>toast(`<b>Відкрито: ${n}</b><br>${d}`,'goal'),300)}o[k]=v}return o}
 function pActs(){
@@ -347,7 +346,7 @@ function endWeek(){
  if(!S||S.modal||S.over||autoRun)return;const dOld=G.dateOf(Math.min(S.w,G.LAST));
  const sum=[],cashU=S.cash/S.rate;
  G.processWeek(sum,false);
- if(S.fast&&!S.over&&S.w<=S.endW){const s2=[];G.processWeek(s2,false);s2.forEach(x=>{if(!sum.includes(x))sum.push(x)})}
+ if(S.fast&&!S.over&&S.w<=S.endW){const s2=[];S._half=1;G.processWeek(s2,false);delete S._half;s2.forEach(x=>{if(!sum.includes(x))sum.push(x)})}
  const pct=((S.rate/S.lastRate-1)*100);
  const lost=cashU-S.cash/S.rate;
  if(Math.abs(pct)>=.3)sum.unshift(`Курс: $1 = ${G.cmp(S.lastRate)} → <b>${G.cmp(S.rate)}</b> ${G.cur()} (${pct>0?'+':''}${pct.toFixed(1)}%)`+(lost>.5&&pct>0?` · ваші ${G.cur()} «схудли» на ${G.usdC(lost)}`:''));
@@ -545,6 +544,7 @@ const INFO={
  food:[`Їжа`,`Сім'я з'їдає 4 пайки на тиждень. Без їжі — здоров'я −14 щотижня. Купуйте в «Запасах», вирощуйте картоплю на дачі (посадка у квітні, копання з серпня), або увімкніть автозакупівлю.`],
  fuel:[`Паливо`,`Взимку (грудень–березень) потрібно 2 одиниці на тиждень, інакше холод б'є по здоров'ю. Газовий котел зменшує потребу, обігрівач пом'якшує холод. Хмиз можна збирати на дачі восени й узимку.`],
  hp:[`Здоров'я`,`Здоров'я всієї сім'ї. Падає від голоду, холоду, важкої роботи, хвороб. Нижче 40 — мінус одна сила. Якщо впаде до нуля вдруге — гра закінчиться. Піднімають: «Відлежатися», аптечка, лікар, секція плавання, море.`],
+ news:[`Новини`,`Телевізор показує, що відбувається в країні цього тижня — це атмосфера 90-х і підказка, куди рухається економіка. Під ним, якщо є, — особливість тижня, яка прямо впливає на гру: ажіотаж на товар, морози, рейди податківців.`],
  dream:[`Мрія`,`У кожного персонажа своя мрія — справа життя. Прогрес видно на смужці. Здійснена мрія дає окремий рядок у фіналі, досягнення й +15 000 до рахунку. Фірмова дія ★ у вкладці «Дії» допомагає наблизитися до неї.`],
  mood:[`Настрій сім'ї`,`Щотижня трохи падає сам. 80+ — сім'я підтримує вас: +1 сила. Нижче 30 — сварки: −1 сила. Якщо вдруге впаде до нуля — сім'я поїде. Піднімають: вечір з родиною, телевізор та інші речі, подарунки, свята, порядність 60+.`],
  heat:[`Увага рекету`,`Наскільки ви помітні для бандитів. Росте від справ, обміну валют, темних оборудок. Щотижня спадає сама. Від неї залежить шанс рекету, на 100 — «наїзд». «Криша» прибирає обидві загрози. Знижують: «Об'їхати точки», нетворкінг, допомога громаді.`],
