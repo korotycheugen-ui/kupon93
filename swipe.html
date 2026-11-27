@@ -6,6 +6,9 @@
 <title>КУПОН '93: Свайп</title>
 <meta name="description" content="Сім років дев'яностих. Чотири шкали. Одне рішення за раз.">
 <meta name="theme-color" content="#1b1720">
+<meta property="og:title" content="КУПОН '93 — виживи в дев'яностих">
+<meta property="og:description" content="Тягни картку вліво чи вправо. Сім років, одна сім'я, одна мрія. 5 хвилин.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +56,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.45}
 #card.l{box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px #2a2128,-10px 0 0 -2px var(--ochre)}
 #card.r{box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px #2a2128,10px 0 0 -2px var(--ochre)}
-#pt{width:150px;height:150px;margin:0 auto 8px}#pt svg{width:100%;height:100%;pointer-events:none}
+#pt{width:168px;height:168px;margin:0 auto 10px}#pt svg{width:100%;height:100%;pointer-events:none}
 #who{text-align:center;font-family:"Russo One";font-size:15px;color:#7a3a2a;margin-bottom:6px}
 #txt{font-size:19px;line-height:1.35;text-align:center;min-height:78px}
 #opts{display:flex;gap:10px;width:100%;max-width:340px;margin-top:14px}
@@ -88,16 +91,34 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
 @keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
 @media (prefers-reduced-motion:reduce){.pt .eyes,.k.low .ico{animation:none}#card,#card.fly{transition:none}}
 @media (max-height:640px){#pt{width:110px;height:110px}#txt{font-size:17px;min-height:64px}}
+
+#menuB{font-size:20px;color:var(--mute);padding:0 10px 0 0}
+#top{gap:6px}#date{flex:1}
+#deck{position:absolute;width:100%;max-width:340px;height:var(--dh,330px);background:#d9ccb4;border-radius:18px;box-shadow:inset 0 0 0 3px #2a2128;transform:translateY(10px) scale(.95) rotate(2deg);opacity:.55;pointer-events:none}
+#stage{isolation:isolate}#card{z-index:1}
+#card.wig{animation:wig 1.6s ease-in-out}
+@keyframes wig{15%{transform:translateX(-36px) rotate(-5deg)}40%{transform:translateX(36px) rotate(5deg)}60%,100%{transform:none}}
+#pt img{width:100%;height:100%;object-fit:cover;border-radius:14px;box-shadow:0 0 0 3px #2a2128,4px 4px 0 3px rgba(42,33,40,.25);pointer-events:none;user-select:none}
+.hero .hp img,#ePt img{width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:0 0 0 3px #2a2128}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,220%);visibility:hidden;background:var(--ochre);color:#2a2128;font-weight:700;padding:11px 18px;border-radius:12px;max-width:92vw;text-align:center;transition:transform .3s;z-index:9;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#toast.show{transform:translate(-50%,0);visibility:visible}#toast.bad{background:var(--red);color:#fff}
+#year{position:fixed;inset:0;background:rgba(27,23,32,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:8;text-align:center;padding:20px;animation:yin .3s}
+#year[hidden]{display:none}
+#year b{font-family:"Russo One";font-size:84px;color:var(--ochre);text-shadow:4px 4px 0 #7a2a1e;animation:ypop .5s cubic-bezier(.3,1.6,.5,1)}
+#year span{font-size:19px;max-width:300px}#year small{color:var(--mute);font-size:13px;margin-top:20px}
+@keyframes yin{from{opacity:0}}@keyframes ypop{from{transform:scale(.4)}}
+#eE .q{display:inline-block;width:1.2em;color:#5a5060}
 </style>
 </head>
 <body>
 <main>
 <section id="menu">
  <h1>КУПОН<br>'93</h1>
- <p class="sub">Сім років дев'яностих. Чотири шкали. Одне рішення за раз.</p>
+ <p class="sub">Сім років дев'яностих. Одне рішення за раз.</p>
  <div class="rules" aria-hidden="true">💵 👨‍👩‍👧 ❤️ ⚖️</div>
  <p class="sub" style="font-size:15px">Тягни картку вліво чи вправо. Не дай жодній шкалі впасти до нуля.</p>
  <div id="heroes" hidden></div>
+ <button class="big" id="contB" hidden>Продовжити</button>
  <button class="big" id="playB" data-h="eng">Грати</button>
  <p id="best" class="tip"></p>
  <a class="link" href="./">Повна версія гри →</a>
@@ -110,21 +131,24 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
   <div class="k" id="k_h" data-k="h"><span class="dot"></span><div class="ico"><div class="fill"></div><span>❤️</span></div><small>Здоровʼя</small></div>
   <div class="k" id="k_c" data-k="c"><span class="dot"></span><div class="ico"><div class="fill"></div><span>⚖️</span></div><small>Совість</small></div>
  </div>
- <div id="top"><span id="date">Січень 1993</span><span>до 2000 року</span></div>
+ <div id="top"><button id="menuB" aria-label="Меню">☰</button><span id="date">Січень 1993</span><span>до 2000 року</span></div>
  <div id="yr"><div id="yearbar"></div></div>
  <div id="dream"><span>Мрія: <span id="dreamT"></span></span><span id="stars">☆☆☆☆☆</span></div>
  <div id="stage">
   <div id="hint" aria-live="polite"></div>
+  <div id="deck" aria-hidden="true"></div>
   <div id="card" role="group" aria-label="Подія">
    <div id="pt"></div>
    <div id="who"></div>
-   <p id="txt"></p>
+   <p id="txt" aria-live="polite"></p>
   </div>
   <div id="opts"><button id="optL"></button><button id="optR"></button></div>
   <p class="tip">Крапки над шкалами показують, що зміниться</p>
  </div>
 </section>
 
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="year" hidden><b></b><span></span><small>торкнись, щоб продовжити</small></div>
 <section id="end" hidden>
  <div id="ePt"></div>
  <h2 id="eT" class="ttl"></h2>
@@ -133,6 +157,7 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
  <div id="eG"></div>
  <p id="eU"></p>
  <div class="row"><button class="big" id="shareB">Поділитися</button><button class="sec" id="againB">Ще раз</button></div>
+ <button class="link" id="toMenuB">Інший герой · меню</button>
  <p id="eE"></p>
  <a class="link" href="./">Повна версія гри →</a>
 </section>

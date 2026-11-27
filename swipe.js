@@ -6,7 +6,7 @@ const K=['m','f','h','c'];
 const IC={m:'💵',f:'👨‍👩‍👧',h:'❤️',c:'⚖️'};
 const NM={m:'Гроші',f:'Сімʼя',h:'Здоровʼя',c:'Совість'};
 const END_MONTH=84;
-let RAMP=.45;
+let RAMP=.3;
 const $=s=>document.querySelector(s);
 let S=null,busy=false;
 
@@ -28,9 +28,22 @@ const tx=t=>t.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,a,b)=>male()?a:b)
 const who=c=>c.w==='SP'?H[S.hero].spw:c.w;
 const nm=c=>c.n==='SPN'?H[S.hero].sp:c.n;
 
+
+/* ---- підказки, збереження, рік ---- */
+const WARN={m:'💵 Гроші закінчуються! Шукай, де заробити',f:'👨‍👩‍👧 Сім’я на межі. Побудь з рідними',h:'❤️ Здоров’я на межі. Відпочинь',c:'⚖️ Совість на межі. Зроби щось добре'};
+const YEARS={1994:'Рік, коли ціни зросли в сто разів',1995:'Ціни ростуть повільніше. Можна видихнути',1996:'Рік, коли прийшла гривня',1997:'На вулицях перші іномарки',1998:'Рік кризи. Гривня падає',1999:'Останній рік століття'};
+let tT=null;
+function toast(t,bad){const el=$('#toast');el.textContent=t;el.className='show'+(bad?' bad':'');clearTimeout(tT);tT=setTimeout(()=>el.className='',2600);if(!bad)beep(660,.15,'sine',.04)}
+function keep(){try{localStorage.setItem(LS+'_run',JSON.stringify({...S,cur:S.cur.id}))}catch(e){}}
+function resume(){try{const r=JSON.parse(localStorage.getItem(LS+'_run'));if(!r||!CARDS[r.cur])return false;S=r;S.cur=CARDS[r.cur];
+ $('#menu').hidden=true;$('#end').hidden=true;$('#game').hidden=false;$('#dreamT').textContent=H[S.hero].dream;render();return true}catch(e){return false}}
+function year(){const y=1993+S.mo/12,el=$('#year');
+ el.querySelector('b').textContent=y;el.querySelector('span').textContent=YEARS[y]||'';el.hidden=false;beep(523,.2,'sine',.05);
+ const go=()=>{el.hidden=true;el.onclick=null;clearTimeout(t);render()};const t=setTimeout(go,1700);el.onclick=go}
+
 /* ---- нова партія ---- */
 function start(hero){
- S={hero,mo:0,on:['m','f'],v:{m:50,f:55,h:60,c:60},d:0,used:{},last:{},q:[],tut:P.runs===0,grid:[],ymin:100,cur:null};
+ S={hero,mo:0,flags:{},warned:{},on:['m','f'],v:{m:50,f:55,h:60,c:60},d:0,used:{},last:{},q:[],tut:P.runs===0,grid:[],ymin:100,cur:null};
  $('#menu').hidden=true;$('#end').hidden=true;$('#game').hidden=false;
  $('#dreamT').textContent=H[hero].dream;
  showIntro();
@@ -65,6 +78,9 @@ function pick(){
 }
 
 /* ---- малювання ---- */
+const PIMG=new Set(window.SW.PIMG||[]);
+const face=(k,m)=>PIMG.has(k)?`<img src="img/p/${k}.webp" alt="" draggable="false">`:(A.portrait(k,m)||A.portrait('gr',m));
+
 function meters(prev){
  K.forEach(k=>{
   const el=$('#k_'+k),v=S.v[k];
@@ -84,14 +100,15 @@ function render(){
  const c=S.cur;
  const card=$('#card');
  card.style.transition='none';card.style.transform='';card.classList.remove('fly');
- $('#pt').innerHTML=A.portrait(who(c),0)||A.portrait('gr',0);
+ $('#pt').innerHTML=face(who(c),0);
  $('#who').textContent=nm(c);
  $('#txt').textContent=tx(c.t);
  $('#optL').textContent='← '+tx(c.L.t);
  $('#optR').textContent=tx(c.R.t)+' →';
  $('#hint').textContent='';card.classList.remove('l','r');
  dots(null);meters();
- requestAnimationFrame(()=>{card.style.transition='';card.classList.add('in');setTimeout(()=>card.classList.remove('in'),260)});
+ const dk=$('#deck');dk.style.top=card.offsetTop+'px';dk.style.left=card.offsetLeft+'px';dk.style.width=card.offsetWidth+'px';dk.style.height=card.offsetHeight+'px';
+ requestAnimationFrame(()=>{card.style.transition='';card.classList.add('in');setTimeout(()=>{card.classList.remove('in');if(P.runs===0&&S.mo<2){card.classList.add('wig');$('#hint').textContent='← тягни картку →';setTimeout(()=>card.classList.remove('wig'),1700)}},260)});
 }
 function dots(side){
  K.forEach(k=>{
@@ -119,17 +136,23 @@ function apply(c,o){
  if(S.mo<36&&S.v.m>0)S.v.m=Math.max(0,S.v.m-1); // купон тане
  if(S.d>=3)S.v.m=Math.min(100,S.v.m+(S.d>=5?2:1)); // мрія приносить дохід
  if(S.on.includes('h')&&S.mo>=36&&S.mo%4===0)S.v.h=Math.max(0,S.v.h-1); // роки беруть своє
- if(o.d)S.d+=o.d;
+ if(o.set)S.flags[o.set]=1;
+ if(o.d){S.d+=o.d;toast(S.d>=5?'★ Мрія здійснилась! Тепер — дожити до 2000-го':S.d===3?'★★★ Мрія почала приносити гроші':`★ Мрія ближче: ${Math.min(5,S.d)} з 5`)}
  if(o.nx)S.q.push([o.nx[0],S.mo+o.nx[1]]);
  S.used[c.id]=1;S.last[c.id]=S.mo;S.prev=c.id;
  if(c.id!=='tut')S.mo++;
  S.ymin=Math.min(S.ymin,...S.on.map(k=>S.v[k]));
  if(S.mo%12===0&&S.mo>0){S.grid.push(S.ymin);S.ymin=100}
  meters(prev);
+ S.on.forEach(k=>{if(S.v[k]>35)S.warned[k]=0});
+ const low=S.on.find(k=>S.v[k]<=20&&S.v[k]>0&&!S.warned[k]);
+ if(low){S.warned[low]=1;toast(WARN[low],1)}
  const dead=S.on.find(k=>S.v[k]<=0);
  if(dead){beep(150,.5,'sawtooth',.06);buzz([60,40,60]);return setTimeout(()=>end(dead),700)}
  if(S.mo>=END_MONTH)return setTimeout(()=>end(null),500);
- S.cur=pick();render();
+ S.cur=pick();keep();
+ if(S.mo%12===0)return year();
+ render();
 }
 
 /* ---- кінець ---- */
@@ -140,6 +163,8 @@ const ENDS={
  c:['Чужі очі в дзеркалі','Гроші є, а довіри нема. Ви стали тим, кого колись зневажали.']
 };
 function end(dead){
+ try{localStorage.removeItem(LS+'_run')}catch(e){}
+ $('#toast').className='';
  $('#game').hidden=true;$('#end').hidden=false;
  if(S.mo%12)S.grid.push(S.ymin);
  const y=1993+Math.floor(S.mo/12),dream=S.d>=5;
@@ -157,13 +182,14 @@ function end(dead){
  if(!P.heroes.includes('gal')){P.heroes.push('gal');unlocked.push('gal')}
  else if(!P.heroes.includes('tch')&&(S.mo>=24||P.runs>=3)){P.heroes.push('tch');unlocked.push('tch')}
  save();
- $('#ePt').innerHTML=A.portrait(art,dead?-1:1);
+ $('#ePt').innerHTML=face(art,dead?-1:1);
  $('#eT').textContent=title;
  $('#eX').textContent=text;
  $('#eS').innerHTML=`${SW.MON[(S.mo-1+12)%12]||''} ${dead?y:1999} · ${S.mo} міс. · мрія ${'★'.repeat(Math.min(5,S.d))}${'☆'.repeat(Math.max(0,5-S.d))}<br>Рахунок <b>${score}</b>${newRec?' · новий рекорд!':''}`;
  $('#eG').textContent=grid();
  $('#eU').innerHTML=unlocked.length?`Відкрито нового героя: <b>${H[unlocked[0]].n}</b>, ${H[unlocked[0]].who}`:'';
- $('#eE').textContent=`Кінцівок знайдено: ${P.ends.length} з 7`;
+ const EK=[['survive','🏠'],['dream','⭐'],['dream_dirty','💰'],['d_m','🥔'],['d_f','💔'],['d_h','🚑'],['d_c','🎭']];
+ $('#eE').innerHTML=`Кінцівки: ${EK.map(([k,i])=>P.ends.includes(k)?i:'<span class="q">?</span>').join(' ')} · ${P.ends.length} з 7`;
 }
 const sq=v=>v>=40?'🟩':v>=20?'🟨':'🟥';
 const grid=()=>S.grid.map(sq).join('')+'⬛'.repeat(Math.max(0,7-S.grid.length));
@@ -177,10 +203,12 @@ function share(){
 function menu(){
  $('#game').hidden=true;$('#end').hidden=true;$('#menu').hidden=false;
  const hs=Object.keys(H);
- $('#heroes').innerHTML=hs.map(k=>{const ok=P.heroes.includes(k);return `<button class="hero${ok?'':' lock'}" data-h="${k}" ${ok?'':'disabled'}><span class="hp">${A.portrait(k,ok?1:0)}</span><b>${ok?H[k].n:'???'}</b><small>${ok?H[k].dream:'Відкриється після партії'}</small></button>`}).join('');
+ $('#heroes').innerHTML=hs.map(k=>{const ok=P.heroes.includes(k);return `<button class="hero${ok?'':' lock'}" data-h="${k}" ${ok?'':'disabled'}><span class="hp">${face(k,ok?1:0)}</span><b>${ok?H[k].n:'???'}</b><small>${ok?H[k].dream:'Відкриється після партії'}</small></button>`}).join('');
  $('#heroes').hidden=P.runs===0;
  $('#playB').textContent=P.runs===0?'Грати':'Грати за '+H[P.heroes[P.heroes.length-1]].acc;
  $('#playB').dataset.h=P.heroes[P.heroes.length-1];
+ let run=null;try{run=JSON.parse(localStorage.getItem(LS+'_run'))}catch(e){}
+ $('#contB').hidden=!run;if(run&&P.runs>0)$('#playB').textContent='Нова партія';if(run)$('#contB').textContent=`Продовжити · ${H[run.hero].n}, ${1993+Math.floor(run.mo/12)}`;
  $('#best').textContent=P.best?`Рекорд: ${P.best} · партій: ${P.runs}`:'';
 }
 
@@ -217,7 +245,10 @@ function drag(){
 /* ---- старт ---- */
 document.addEventListener('click',e=>{
  const h=e.target.closest('[data-h]');if(h&&!h.disabled){start(h.dataset.h);return}
- if(e.target.closest('#againB'))menu();
+ if(e.target.closest('#againB'))start(S.hero);
+ if(e.target.closest('#toMenuB'))menu();
+ if(e.target.closest('#contB'))resume();
+ if(e.target.closest('#menuB')){keep();menu()}
  if(e.target.closest('#shareB'))share();
 });
 drag();menu();
