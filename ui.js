@@ -82,7 +82,7 @@ function hud(pct){
  const D=G.DREAMS&&G.DREAMS[S.ch],dp=D?Math.round(G.dreamP()*100):0;
  const gls=S.goals.slice().sort((a,b)=>a.dl-b.dl),g0=gls[0],gdone=S.goals.filter(g=>G.goalProg(g)>=1).length;
  return `<div class="gas">${gauge('money','cash','Гроші',G.usdC(liq),msub,null,'',stack)}${gauge('fam','mood',"Сім'я",famH,fsub,famH,famH<35?'bad':famH<50?'warn':'')}${gauge('hp','hp',"Здоров'я",S.hp,hsub,S.hp,S.hp<35?'bad':S.hp<55?'warn':'')}${gauge('risk','heat','Ризик',rw[0],rsub,rk,rw[1])}</div>
- <div class="hrow"><div class="enrow" data-s="en" data-info="en"><small>Сили</small><div class="en">${Array.from({length:Math.max(mx,S.en)},(_,i)=>`<i class="${i<S.en?'':'off'}"></i>`).join('')}</div></div>${D&&(S.unl&&S.unl.dream||S.w>=3)?`<div class="dream" data-info="dream"><small>Мрія</small><b>${D.n}</b><div class="bar"><i style="width:${dp}%"></i></div></div>`:''}</div>
+ <div class="hrow"><div class="enrow" data-s="en" data-info="en"><small>Сили</small><div class="en">${Array.from({length:Math.max(mx,S.en)},(_,i)=>`<i class="${i<S.en?'':'off'}"></i>`).join('')}</div></div>${S.mode!=='full'?`<button class="dream" data-mission><small>Мета · ще ${Math.max(0,Math.ceil((S.endW-S.w+1)/(S.fast?2:1)))} ${S.fast?'ходів':'тиж.'}</small><b>Пережити 1993 рік</b><div class="bar"><i style="width:${Math.min(100,Math.round(S.w/S.endW*100))}%"></i></div></button>`:D?`<button class="dream" data-mission><small>Мрія · до 1999 ще ${Math.max(0,1999-G.yearOf(S.w))} р.</small><b>${D.n}</b><div class="bar"><i style="width:${dp}%"></i></div></button>`:''}</div>
  ${g0?`<button class="goalline" data-more><span><b>Завдання ${gdone}/${S.goals.length}</b> · ${G.goalText(g0)}</span><em>${g0.dl-S.w<=1?'останній тиждень':'ще '+(g0.dl-S.w)+' тиж'}</em></button>`:''}
  <button class="morebtn" data-more aria-expanded="${!!meta.more}">${meta.more?'Згорнути ▴':'Запаси, репутація, статус і всі завдання ▾'}</button>`;
 }
@@ -147,7 +147,7 @@ function nowList(){const L=[],y=G.yearOf(S.w),ra=Object.values(S.rel).reduce((a,
  if(can('dacha'))add(`Дача`,`їжа чи паливо без грошей`,'data-act="dacha"');
  return L}
 const grp=(id,h,body)=>`<section class="grp" data-grp="${id}"><h4 class="gh4">${h}</h4>${body}</section>`;
-const UNL=[['net',s=>s.w>=5||s.ties>=3,`Нетворкінг`,`зв'язки дають дохід, знижки й захист — вкладка «Дії»`],['trip',s=>s.w>=8||s.usd>=40,`Поїздки за кордон`,`човником до Польщі й Туреччини — вкладка «Дії»`],['fun',s=>s.w>=4,`Ярмарок і ігри`,`раз на тиждень — ярмарок у ДК і міні-ігри`],['dream',s=>s.w>=3,`Мрія вашого героя`,`її видно на головному екрані, а фірмова дія ★ — у «Діях»`],['stk',s=>Object.keys(s.stk||{}).length>0,`Вкладиші «Турбо»`,`колекція — у вкладці «Журнал»`]];
+const UNL=[['net',s=>s.w>=5||s.ties>=3,`Нетворкінг`,`зв'язки дають дохід, знижки й захист — вкладка «Дії»`],['trip',s=>s.w>=8||s.usd>=40,`Поїздки за кордон`,`човником до Польщі й Туреччини — вкладка «Дії»`],['fun',s=>s.w>=4,`Ярмарок і ігри`,`раз на тиждень — ярмарок у ДК і міні-ігри`],['stk',s=>Object.keys(s.stk||{}).length>0,`Вкладиші «Турбо»`,`колекція — у вкладці «Журнал»`]];
 function unl(){const o={};S.unl=S.unl||{};for(const [k,f,n,d] of UNL){const v=S.unl[k]||(f(S)?1:0);if(v&&!S.unl[k]){S.unl[k]=1;if(S.w>1)setTimeout(()=>toast(`<b>Відкрито: ${n}</b><br>${d}`,'goal'),300)}o[k]=v}return o}
 function pActs(){
  const cc=G.coffeeCost();
@@ -210,8 +210,8 @@ function exchSec(){
 }
 function bizRow(k){const B=G.BIZ[k],lv=S.biz[k]||0,cur=lv?B.L[lv-1]:null,nx=G.bizNext(k);
  const lvTag=`<span class="lv">${lv}/${B.L.length}</span>`;
- const name=cur?`${cur.n} ${lvTag}`:`${B.L[0].n}`;
- const info=cur?(cur.inc[1]?`дохід ${G.usd(cur.inc[0])}–${G.usd(cur.inc[1])}/тиж · увага +${cur.h}`:`відкриває бомбіння · увага +${cur.h}`)+(cur.food?` · їжа +${cur.food}`:''):`${B.d} Дохід ${G.usd(B.L[0].inc[0])}–${G.usd(B.L[0].inc[1])}/тиж.`;
+ const name=(G.isAff(k)?'★ ':'')+(cur?`${cur.n} ${lvTag}`:`${B.L[0].n}`);
+ const info=cur?(cur.inc[1]?`дохід ${G.usd(cur.inc[0])}–${G.usd(cur.inc[1])}/тиж · увага +${cur.h}`:`відкриває бомбіння · увага +${cur.h}`)+(cur.food?` · їжа +${cur.food}`:''):`${B.d} ${B.L[0].inc[1]?`Дохід ${G.usd(B.L[0].inc[0])}–${G.usd(B.L[0].inc[1])}/тиж${G.isAff(k)?' + 30% вам':''}.`:'Дохід — через дію «Бомбити на машині» у «Діях».'}`;
  const up=nx?btn(`data-buy="${k}"`,`${lv?'Розширити → '+nx.L.n:'Відкрити'} · ${G.usdC(nx.c)}`,'pri',!!nx.why||S.usd<nx.c)+(nx.why?`<small class="why">${nx.why}</small>`:''):'';
  return row(name,info,up+(lv?btn(`data-sell="${k}"`,`Продати ${G.usdC(Math.round(cur.c*.55))}`):''))}
 function pBiz(){
@@ -233,8 +233,9 @@ function pBiz(){
   (S.roof?row('Відмовитись від «криші»','',btn('data-roof="none"','Відмовитись')):'')):'';
  return sec(`Замовлення <span class="lv">${S.orders.length}/3</span>`,'',ord)+
   sec('Ваші справи',mine.length?`Очікуваний дохід ${G.usdC(G.estIncome())}/тиж. Бонус від зв'язків і репутації: +${Math.round((B.inc-1)*100)}%.${G.nBiz()>2?` Ефективність управління ${eff}% — чим більше справ, тим більше крадуть; «Об'їхати точки» допомагає.`:''}`:'Поки жодної. Перша справа — найважча.',mine.map(bizRow).join(''))+
-  (can.length?sec('Можна відкрити',`Знижка від зв'язків: ${Math.round(B.disc*100)}%.`,can.map(bizRow).join('')):'')+
-  (soon.length?sec(`Скоро, з ${y+1} року`,'',soon.map(k=>row(G.BIZ[k].L[0].n,G.BIZ[k].d)).join('')):'')+
+  (can.filter(G.isAff).length?sec(`★ Для вас — ${G.CHARS[S.ch].n} на цьому знається`,`★ +30% доходу й на 15% дешевше саме для вас. Знижка від зв'язків: ${Math.round(B.disc*100)}%.`,can.filter(G.isAff).map(bizRow).join(''),'aff'):'')+
+  (can.filter(k=>!G.isAff(k)).length?sec('Інші справи',`Можна, але без вашого бонусу.`,can.filter(k=>!G.isAff(k)).map(bizRow).join('')):'')+
+  (soon.length?sec(`Скоро, з ${y+1} року`,'',soon.map(k=>row((G.isAff(k)?'★ ':'')+G.BIZ[k].L[0].n,G.BIZ[k].d)).join('')):'')+
   (sp.length?sec('Інші доходи','',sp.map(t=>`<div class="row">${t}</div>`).join('')):'')+risk+roof;
 }
 function pMoney(){
@@ -299,6 +300,7 @@ function renderModal(){
  const m=S.modal;if(!m){closeModal();return}
  const head=`<div class="wk">${G.yearOf(S.w)} · тиждень ${G.wyOf(S.w)} · ${G.dateOf(S.w)}</div>`;
  if(m.stage==='year')return openModal(yearHtml());
+ if(m.stage==='goal')return openModal(missionHtml(false));
  if(m.ev&&m.res==null&&!m.sumSeen&&((m.sum&&m.sum.length)||S.mod)){
   const ss=m.sum&&m.sum.length?`<div class="sum">${m.sum.map(x=>`<div>${x}</div>`).join('')}</div>`:'';
   const md=S.mod?`<div class="modl"><b>${S.mod.t}:</b> ${S.mod.d}</div>`:'';
@@ -450,7 +452,15 @@ function menu(){
  const t0=performance.now();(function tick(t){if(!document.getElementById('r0'))return;const k=Math.min(1,(t-t0)/3200);el.textContent=`$1 = ${fmt(650*Math.pow(50,k))} крб`;if(k<1)requestAnimationFrame(tick)})(t0);
 }
 let qMode='quick',pickCh='eng',pickDif=1,pickMode='full',pickLook=0,pickStory=false,pickKids=false;
-function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;G.tab='acts';prev={};startWeek([])}
+function missionHtml(again){const c=G.CHARS[S.ch],D=G.DREAMS[S.ch],sg=G.SIG[S.ch],sd=typeof sg[1]==='function'?sg[1](S):sg[1],short=S.mode!=='full';
+ const aff=(G.AFF[S.ch]||[]).map(k=>G.BIZ[k].L[0].n).join(', ');
+ return `<div class="mission">${G.ART.portrait(S.ch,1)}</div><div class="wk">${c.n}, ${c.role}</div><h2>${short?'Ваша мета: пережити 1993 рік':'Ваша мета: провести сім\'ю до 1999 року'}</h2>
+ <p class="txt">${short?`26 ходів, кожен — два тижні. Не дайте здоров'ю й настрою сім'ї впасти до нуля. Наприкінці отримаєте результат, яким можна поділитися.`:`Шість років гіперінфляції, рекету й криз. Не дайте здоров'ю й настрою сім'ї впасти до нуля. Ваш результат — не лише статок, а й сім'я, люди, яким ви допомогли, і чесність.`}</p>
+ <div class="sum"><b>Як цього досягти</b><div>1. Продайте товар на базарі й міняйте купони на долари — купони тануть щотижня.</div><div>2. Відкрийте першу справу у «Справах»: ★ ${aff} — для вас вигідніші.</div><div>3. Не забувайте родину: вечір з родиною, уроки з дітьми, відпочинок.</div><div>4. Не знаєте, що робити, — блок «Що зробити зараз» у «Діях».</div></div>
+ ${D?`<div class="sum"><b>Мрія: ${D.n}${short?' (у повній кампанії)':''}</b><div>${D.how||D.d}</div></div>`:''}
+ <div class="sum"><b>Фірмова дія ★ ${sg[0]}</b><div>${sd} Раз на 26 тижнів, у вкладці «Дії».</div></div>
+ <button class="ch go" ${again?'data-back':'data-goalok'}>${again?'Повернутися до гри':'Зрозуміло, почати →'}</button>`}
+function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;G.tab='acts';prev={};startWeek([]);if(S.modal&&S.w===1){S.modal.stage='goal';save();render()}}
 function quickSel(){
  openModal(`<div class="wk">Швидкий старт</div><h2>Хто ви в 1993-му?</h2><p class="txt">${qMode==='quick'?`Україна, гіперінфляція. Мета — пережити 1993 рік: 26 ходів, кожен — два тижні. Купони тануть, тож думайте швидко.`:`Україна, гіперінфляція. Мета — провести сім'ю до 1999 року. Купони тануть щотижня, тож думайте швидко.`}</p>
   <div class="chips qmode"><button class="chip ${qMode==='quick'?'on':''}" data-qm="quick">15 хвилин · 1993</button><button class="chip ${qMode==='full'?'on':''}" data-qm="full">Уся історія · 1993–1998</button></div><div class="qch">${Object.keys(G.CHARS).map(k=>`<button class="qc" data-qch="${k}"><i class="av">${G.ART.portrait(k,1)}</i><b>${G.CHARS[k].n}</b><small>${G.CHARS[k].role}</small></button>`).join('')}</div>
@@ -587,28 +597,61 @@ function mgWeek(k){if(S.en<1)return toast('Немає сил');S.mgW=S.mgW||{};i
   else{const q=Math.max(1,Math.round(sc/40));S.rel.sa+=4+q;S.edu+=q;S.mood+=2+q;t=`Сашко в захваті! Стосунки +${4+q}, освіта +${q}`}
   G.log(`Міні-гра: ${t}`);G.norm();toast(esc(t)+deltas(b,snap()));checkAch();save();render()})}
 function homeSVG(){
- const it=k=>S.items[k]||0,d=S.decor||{wall:0,cur:0,rug:1,fl:0};
- const walls=['#d9c9a3','#a9c4a0','#a8c3dc','#a85a5a'],curs=['rgba(255,255,255,.55)','#b8352b','#2f5d8a','#e0b030'];
- const lux=it('flat')>=2;const wall=lux?'#efe9dd':walls[d.wall];
- let s=`<svg viewBox="0 0 400 220" role="img" aria-label="Ваша квартира"><rect width="400" height="220" fill="${wall}"/>`;
- if(d.wall===1&&!lux)for(let i=0;i<400;i+=22)s+=`<rect x="${i}" width="8" height="170" fill="#000" opacity=".06"/>`;
- if(d.wall===2&&!lux)for(let i=10;i<400;i+=40)for(let j=12;j<170;j+=40)s+=`<circle cx="${i}" cy="${j}" r="4" fill="#fff" opacity=".45"/>`;
- s+=`<rect y="170" width="400" height="50" fill="${it('flat')>=1?'#9a6b3e':'#7d6a55'}"/><rect y="168" width="400" height="4" fill="#5a4636"/>`;
- s+=`<rect x="280" y="26" width="92" height="84" fill="${S.city==='odesa'?'#7ec8e3':'#9fd0f0'}" stroke="#fff" stroke-width="5"/>${S.city==='odesa'?'<rect x="283" y="80" width="86" height="27" fill="#1e88e5"/>':S.city==='kyiv'?'<path d="M290 104 v-30 h10 v30 M306 104 v-44 h14 v44 M326 104 v-24 h10 v24 M342 104 v-36 h12 v36" fill="#90a4ae"/>':''}<rect x="324" y="26" width="4" height="84" fill="#fff"/><rect x="272" y="20" width="22" height="100" fill="${curs[d.cur]}"/><rect x="358" y="20" width="22" height="100" fill="${curs[d.cur]}"/>`;
- if(d.fl){s+=`<rect x="290" y="110" width="74" height="6" fill="#ddd"/><rect x="298" y="98" width="12" height="12" fill="#b5651d"/><circle cx="304" cy="92" r="9" fill="${d.fl===2?'#2e7d32':'#d32f2f'}"/>`;if(d.fl===2)s+=`<rect x="340" y="96" width="12" height="14" fill="#b5651d"/><circle cx="346" cy="90" r="7" fill="#8e44ad"/>`}
- if(d.rug)s+=`<rect x="20" y="24" width="150" height="96" rx="6" fill="#8b1e2d"/><rect x="30" y="34" width="130" height="76" rx="4" fill="none" stroke="#e0b030" stroke-width="3"/><circle cx="95" cy="72" r="20" fill="none" stroke="#e0b030" stroke-width="3"/><path d="M95 52 L115 72 L95 92 L75 72Z" fill="#1f4e79"/>`;
- const sofa=it('flat')>=2;s+=`<rect x="20" y="128" width="160" height="44" rx="10" fill="${sofa?'#3d5a80':'#6d4c41'}"/><rect x="14" y="120" width="18" height="52" rx="6" fill="${sofa?'#2b4162':'#5d4037'}"/><rect x="168" y="120" width="18" height="52" rx="6" fill="${sofa?'#2b4162':'#5d4037'}"/>`;
- const tv=it('tv');if(tv){const big=tv>=4;s+=`<rect x="200" y="${big?112:122}" width="${big?70:52}" height="${big?50:40}" rx="4" fill="#222"/><rect x="205" y="${big?117:127}" width="${big?60:42}" height="${big?36:28}" fill="${tv>=2?'#4fc3f7':'#7a8f7a'}"/><rect x="198" y="162" width="${big?74:56}" height="8" fill="#5a4636"/>`;if(tv>=3)s+=`<rect x="206" y="164" width="40" height="5" fill="#111"/>`}
- if(it('sat'))s+=`<g transform="translate(386 14)"><ellipse rx="9" ry="11" fill="#ddd" transform="rotate(-30)"/></g>`;
- if(it('kitchen'))s+=`<rect x="236" y="96" width="30" height="66" rx="3" fill="#f5f5f5" stroke="#bbb"/><rect x="238" y="122" width="26" height="2" fill="#bbb"/>`;
- if(it('kitchen')>=2)s+=`<rect x="372" y="128" width="26" height="42" rx="3" fill="#eee" stroke="#aaa"/><circle cx="385" cy="149" r="9" fill="#cfd8dc" stroke="#90a4ae"/>`;
- if(it('toys'))s+=`<circle cx="120" cy="188" r="9" fill="#e53935"/><path d="M111 188 h18" stroke="#fff" stroke-width="2"/>`;
- if(it('toys')>=2)s+=`<rect x="138" y="182" width="22" height="12" rx="3" fill="#455a64"/><rect x="142" y="186" width="6" height="3" fill="#e53935"/>`;
- if(it('study')>=3)s+=`<rect x="196" y="74" width="40" height="30" rx="3" fill="#ddd" stroke="#999"/><rect x="200" y="78" width="32" height="22" fill="#1565c0"/><rect x="206" y="104" width="20" height="8" fill="#bbb"/>`;
- else if(it('study'))s+=`<rect x="200" y="96" width="34" height="8" fill="#6d4c41"/><rect x="204" y="86" width="6" height="10" fill="#c62828"/><rect x="211" y="84" width="6" height="12" fill="#1565c0"/><rect x="218" y="87" width="6" height="9" fill="#2e7d32"/>`;
- if(S.items.dog)s+=`<g transform="translate(70 186)"><ellipse rx="18" ry="9" fill="#8d6e63"/><circle cx="18" cy="-6" r="8" fill="#8d6e63"/><path d="M22 -12 l4 -6 l2 7Z" fill="#5d4037"/></g>`;
- if(S.flags.baby)s+=`<g transform="translate(160 176)"><rect x="-20" y="-4" width="40" height="16" rx="6" fill="#f8bbd0"/><circle cx="-8" cy="-6" r="6" fill="#ffe0b2"/></g>`;
- if(it('flat')>=3)s+=`<rect x="190" y="30" width="70" height="40" fill="#fff" stroke="#c9a227" stroke-width="3"/><path d="M196 64 L215 44 L228 56 L240 46 L254 64Z" fill="#7cb342"/>`;
+ const it=k=>S.items[k]||0,d=S.decor||{wall:0,cur:0,rug:1,fl:0},O='stroke="#2b2128" stroke-width="1.4" stroke-linejoin="round"';
+ const lux=it('flat')>=2,walls=['#e3d3ad','#b7cfa8','#b3cbe0','#b06a62'],wall=lux?'#efe7d6':walls[d.wall];
+ const curs=[['#f4f1ea','#ddd6c8'],['#b8352b','#8e241c'],['#2f5d8a','#20456a'],['#e0b030','#b88a18']],[cc,cd]=curs[d.cur];
+ const id='h'+S.w;
+ let s=`<svg viewBox="0 0 400 240" role="img" aria-label="Ваша квартира"><defs>
+  <pattern id="${id}w1" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="${wall}"/><rect width="6" height="18" fill="#000" opacity=".06"/></pattern>
+  <pattern id="${id}w2" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="${wall}"/><g fill="#fff" opacity=".5"><circle cx="8" cy="8" r="3"/><circle cx="5" cy="5" r="1.6"/><circle cx="11" cy="5" r="1.6"/><circle cx="5" cy="11" r="1.6"/><circle cx="11" cy="11" r="1.6"/></g><path d="M25 22 q4 -6 0 -10 q-4 4 0 10z" fill="#2e6b3a" opacity=".35"/></pattern>
+  <pattern id="${id}w0" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="${wall}"/><path d="M15 4 q5 6 0 11 q-5 -5 0 -11z M15 15 q5 6 0 11 q-5 -5 0 -11z" fill="#8a6d3b" opacity=".18"/></pattern>
+  <pattern id="${id}pq" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#a87442"/><path d="M0 12 L12 0 M12 12 L24 0" stroke="#7c5230" stroke-width="2"/><path d="M0 0 L12 12 M12 0 L24 12" stroke="#c08a52" stroke-width="1" opacity=".6"/></pattern>
+  <pattern id="${id}li" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#8a7458"/><rect width="10" height="10" fill="#7a6448"/><rect x="10" y="10" width="10" height="10" fill="#7a6448"/></pattern>
+  <radialGradient id="${id}gl"><stop offset="0" stop-color="#fff3c2" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c2" stop-opacity="0"/></radialGradient>
+ </defs>`;
+ // стіна, стеля, підлога
+ s+=`<rect width="400" height="176" fill="${lux?wall:`url(#${id}w${[0,1,2,0][d.wall]})`}"/><rect width="400" height="12" fill="#f3efe6"/><rect y="11" width="400" height="3" fill="#cfc6b4"/>`;
+ s+=`<rect y="176" width="400" height="64" fill="url(#${id}${it('flat')>=1?'pq':'li'})"/><rect y="172" width="400" height="6" fill="#6e4a2c" ${O}/>`;
+ // килим на стіні
+ if(d.rug){s+=`<g><rect x="16" y="22" width="156" height="94" rx="3" fill="#8b1e2d" ${O}/><rect x="23" y="29" width="142" height="80" fill="none" stroke="#e0b030" stroke-width="3"/><rect x="29" y="35" width="130" height="68" fill="#a5263a"/>`;
+  for(let i=0;i<8;i++)s+=`<path d="M${34+i*16} 37 l5 5 l-5 5 l-5 -5z M${34+i*16} 91 l5 5 l-5 5 l-5 -5z" fill="#1f4e79"/>`;
+  s+=`<path d="M94 44 L124 69 L94 94 L64 69Z" fill="#1f4e79" ${O}/><path d="M94 54 L112 69 L94 84 L76 69Z" fill="#e0b030"/><circle cx="94" cy="69" r="6" fill="#8b1e2d"/><path d="M44 69 l8 -8 l8 8 l-8 8z M128 69 l8 -8 l8 8 l-8 8z" fill="#e0b030"/>`;
+  for(let i=0;i<20;i++)s+=`<path d="M${20+i*8} 116 v5" stroke="#e0b030" stroke-width="1.5"/>`;s+=`</g>`}
+ else if(it('flat')>=3)s+=`<rect x="40" y="30" width="110" height="70" fill="#fff" stroke="#c9a227" stroke-width="5"/><path d="M46 94 L80 60 L100 78 L118 62 L144 94Z" fill="#7cb342"/><circle cx="128" cy="48" r="8" fill="#f2c230"/>`;
+ // люстра
+ s+=`<circle cx="224" cy="30" r="${S.mood>=60?44:28}" fill="url(#${id}gl)"/><path d="M224 14 V20" stroke="#2b2128" stroke-width="1.5"/><path d="M208 25 Q224 17 240 25" fill="none" stroke="#b88a18" stroke-width="2.5"/>${[208,224,240].map(x=>`<path d="M${x-4} 25 h8 l-2 7 h-4z" fill="#f6e7b0" ${O}/>`).join('')}`;
+ // стінка
+ s+=`<g><rect x="184" y="38" width="80" height="136" fill="#7a4f2c" ${O}/><rect x="189" y="43" width="70" height="44" fill="#a7c7cf" opacity=".55" ${O}/>`;
+ for(let i=0;i<5;i++)s+=`<path d="M${195+i*13} 80 l3 -12 h-6z M${195+i*13} 80 v4" stroke="#fff" stroke-width="1" fill="#e8f4f8" opacity=".9"/>`;
+ s+=`<path d="M224 43 v44" stroke="#2b2128" stroke-width="1.2"/><rect x="189" y="92" width="70" height="${it('tv')?0:32}" fill="#5e3a1e"/>`;
+ const bk=it('study')?['#c62828','#1565c0','#2e7d32','#e0b030','#6a1b9a','#c62828','#1565c0']:['#8d6e63','#a1887f','#6d4c41'];bk.forEach((c,i)=>s+=`<rect x="${191+i*9}" y="${it('tv')?93:100}" width="7" height="${it('tv')?0:22}" fill="${c}" ${O}/>`);
+ if(it('phone'))s+=`<g transform="translate(244 116)"><rect x="-9" y="-2" width="18" height="8" rx="2" fill="#c62828" ${O}/><circle r="4" cy="1" fill="#f3efe6" stroke="#2b2128"/></g>`;
+ s+=`<rect x="189" y="128" width="34" height="42" fill="#8a5a33" ${O}/><rect x="225" y="128" width="34" height="42" fill="#8a5a33" ${O}/><circle cx="219" cy="149" r="2" fill="#e0b030"/><circle cx="229" cy="149" r="2" fill="#e0b030"/></g>`;
+ const tv=it('tv');if(tv){const big=tv>=4;s+=`<g><rect x="${big?190:196}" y="${big?90:94}" width="${big?68:56}" height="${big?40:34}" rx="4" fill="#2a2a2e" ${O}/><rect x="${big?195:201}" y="${big?95:99}" width="${big?58:46}" height="${big?30:24}" rx="3" fill="${tv>=2?'#4fc3f7':'#7a8f7a'}"/><path d="M${big?200:206} ${big?102:105} h${big?30:22}" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M215 90 l-8 -12 M233 90 l8 -12" stroke="#555" stroke-width="1.5"/></g>`;if(tv>=3)s+=`<rect x="200" y="124" width="40" height="4" fill="#111"/>`}
+ // вікно
+ const view=S.city==='odesa'?`<rect x="276" y="70" width="72" height="40" fill="#1e88e5"/><path d="M276 70 h72" stroke="#fff" stroke-width="1"/>`:S.city==='kyiv'?`<path d="M282 110 v-30 h10 v30 M298 110 v-46 h12 v46 M316 110 v-26 h10 v26 M330 110 v-38 h12 v38" fill="#90a4ae"/><path d="M304 64 q6 -12 12 0" fill="#e0b030"/>`:`<rect x="280" y="66" width="26" height="44" fill="#a9a59d"/><rect x="314" y="56" width="32" height="54" fill="#9a968e"/>${[0,1,2].map(i=>`<rect x="${284+i*7}" y="72" width="4" height="5" fill="#f6d67a"/><rect x="${318+i*9}" y="62" width="5" height="6" fill="#f6d67a"/>`).join('')}`;
+ s+=`<rect x="272" y="28" width="80" height="86" fill="${G.season(S.w)==='winter'?'#c6d0dc':'#9fd0f0'}" ${O}/>${view}${G.season(S.w)==='winter'?'<rect x="272" y="104" width="80" height="10" fill="#fff"/>':''}<path d="M312 28 v86 M272 70 h80" stroke="#f3efe6" stroke-width="4"/><rect x="272" y="28" width="80" height="86" fill="none" stroke="#f3efe6" stroke-width="5"/>`;
+ if(it('sat'))s+=`<g transform="translate(342 40)"><ellipse rx="7" ry="9" fill="#ddd" transform="rotate(-30)" ${O}/></g>`;
+ s+=`<rect x="268" y="114" width="88" height="5" fill="#f3efe6" ${O}/>`;
+ if(d.fl){s+=`<rect x="280" y="104" width="12" height="10" fill="#b5651d" ${O}/><circle cx="286" cy="99" r="7" fill="${d.fl===2?'#2e7d32':'#d32f2f'}" ${O}/>`;if(d.fl===2)s+=`<rect x="330" y="102" width="12" height="12" fill="#b5651d" ${O}/><path d="M336 102 q-8 -16 -2 -22 q8 6 2 22z" fill="#388e3c" ${O}/>`}
+ s+=`<path d="M262 20 h100" stroke="#8a6d3b" stroke-width="3"/><path d="M262 20 q-4 50 4 100 h18 q-6 -50 -2 -100z" fill="${cc}" ${O}/><path d="M270 24 q-2 46 2 92 M278 24 q-2 46 2 92" stroke="${cd}" stroke-width="2" fill="none"/><path d="M362 20 q4 50 -4 100 h-18 q6 -50 2 -100z" fill="${cc}" ${O}/><path d="M354 24 q2 46 -2 92 M346 24 q2 46 -2 92" stroke="${cd}" stroke-width="2" fill="none"/>`;
+ s+=`<g>${[0,1,2,3,4,5,6].map(i=>`<rect x="${284+i*8}" y="126" width="6" height="${it('kitchen')>=2?0:26}" rx="2" fill="#eceae4" ${O}/>`).join('')}</g>`;
+ if(it('kitchen')>=2)s+=`<rect x="292" y="132" width="40" height="40" rx="3" fill="#f5f5f5" ${O}/><circle cx="312" cy="154" r="11" fill="#cfd8dc" ${O}/><circle cx="312" cy="154" r="6" fill="#90a4ae"/>`;
+ if(it('kitchen'))s+=`<g><rect x="364" y="86" width="34" height="88" rx="4" fill="#f5f5f5" ${O}/><path d="M364 116 h34" stroke="#2b2128" stroke-width="1.2"/><rect x="391" y="94" width="3" height="14" fill="#999"/><rect x="391" y="122" width="3" height="18" fill="#999"/><text x="381" y="168" font-size="5" text-anchor="middle" fill="#888" font-family="PT Sans">ДНІПРО</text></g>`;
+ // диван
+ const sofa=lux?['#3d5a80','#2b4162']:['#7a4a3a','#5d3428'];
+ s+=`<g><rect x="12" y="122" width="168" height="32" rx="10" fill="${sofa[0]}" ${O}/>${[52,96,140].map(x=>`<circle cx="${x}" cy="137" r="1.6" fill="${sofa[1]}"/>`).join('')}<rect x="16" y="146" width="160" height="26" rx="6" fill="${sofa[0]}" ${O}/><rect x="6" y="132" width="18" height="44" rx="7" fill="${sofa[1]}" ${O}/><rect x="168" y="132" width="18" height="44" rx="7" fill="${sofa[1]}" ${O}/>`;
+ s+=`<rect x="32" y="132" width="26" height="18" rx="5" fill="#e0b030" ${O} transform="rotate(-8 45 141)"/><rect x="134" y="132" width="26" height="18" rx="5" fill="#2fa39a" ${O} transform="rotate(8 147 141)"/><path d="M70 144 h50 l4 22 h-58z" fill="#f3efe6" ${O}/><path d="M74 150 h44 M72 158 h48" stroke="#c2455a" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+ // килим на підлозі й столик
+ s+=`<ellipse cx="150" cy="214" rx="120" ry="18" fill="#7a2f3a" ${O}/><ellipse cx="150" cy="214" rx="104" ry="13" fill="none" stroke="#e0b030" stroke-width="2" stroke-dasharray="6 4"/>`;
+ s+=`<g><rect x="106" y="186" width="70" height="8" rx="2" fill="#8a5a33" ${O}/><path d="M112 194 v16 M170 194 v16" stroke="#5e3a1e" stroke-width="4"/>`;
+ if(it('study')>=3)s+=`<rect x="124" y="164" width="34" height="22" rx="2" fill="#ddd" ${O}/><rect x="128" y="167" width="26" height="15" fill="#1565c0"/>`;
+ else s+=`<path d="M124 186 q0 -12 10 -12 q10 0 10 12z" fill="#f3efe6" ${O}/><path d="M144 178 l8 -3" stroke="#2b2128" stroke-width="2"/><circle cx="134" cy="172" r="2" fill="#2b2128"/><rect x="152" y="180" width="8" height="6" fill="#fff" ${O}/><rect x="162" y="180" width="8" height="6" fill="#fff" ${O}/>`;
+ s+=`</g>`;
+ if(it('toys'))s+=`<circle cx="250" cy="214" r="9" fill="#e53935" ${O}/><path d="M241 214 h18" stroke="#fff" stroke-width="2"/>`;
+ if(it('toys')>=2)s+=`<rect x="266" y="208" width="24" height="12" rx="3" fill="#455a64" ${O}/><circle cx="271" cy="221" r="3" fill="#222"/><circle cx="285" cy="221" r="3" fill="#222"/>`;
+ if(S.items.dog)s+=`<g transform="translate(60 214)"><ellipse rx="20" ry="9" fill="#8d6e63" ${O}/><circle cx="20" cy="-7" r="8" fill="#8d6e63" ${O}/><path d="M24 -13 l4 -7 l3 8Z" fill="#5d4037"/><circle cx="23" cy="-8" r="1.3" fill="#2b2128"/></g>`;
+ if(S.flags.baby)s+=`<g transform="translate(330 204)"><rect x="-26" y="-14" width="52" height="24" rx="4" fill="#f8bbd0" ${O}/>${[-18,-9,0,9,18].map(x=>`<path d="M${x} -14 v24" stroke="#c2185b" stroke-width="1.2"/>`).join('')}<circle cx="-6" cy="-4" r="6" fill="#ffe0b2" ${O}/></g>`;
  return s+`</svg>`}
 
 /* ---------- КОЛЕСО, ПАСХАЛКИ, ПЕРЕРВА ---------- */
@@ -674,6 +717,8 @@ document.addEventListener('click',e=>{
  if(d.autogo)return autoStart(d.autogo);
  if(d.autodone!=null){prev={};render();return}
  if(d.next!=null){S.yearSum=null;S.modal.stage='ev';save();return render()}
+ if(d.goalok!=null){S.modal.stage='ev';save();return render()}
+ if(d.mission!=null){unpop();return openModal(missionHtml(true))}
  if(d.sumok!=null){S.modal.sumSeen=1;save();return render()}
  if(d.close!=null){S.modal=null;save();return render()}
  if(d.ch!=null)return choose(+d.ch);

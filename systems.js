@@ -220,3 +220,23 @@ G.processWeek=(sum,away)=>{const s=G.get();if(!s._half)return opw(sum,away);
  const m0=s.mood,h0=s.hp,r0=Object.assign({},s.rel);opw(sum,away);if(s.over&&s.over!=='win'){}
  if(s.mood<m0)s.mood+=Math.round((m0-s.mood)*.6);if(s.hp<h0)s.hp+=Math.round((h0-s.hp)*.6);
  for(const k in s.rel)if(s.rel[k]<r0[k])s.rel[k]+=Math.round((r0[k]-s.rel[k])*.6);G.norm()};})();
+/* ===== Свої справи для кожного героя і шлях до мрії ===== */
+(function(){const G=(typeof window!=='undefined'?window:globalThis).G;
+G.AFF={eng:['sto','car','build','mobile','video'],tch:['kinder','news','photo','video'],box:['guard','club','gas','car'],frm:['farm','bakery','pastry','kiosk'],
+ cop:['kiosk','exch','cafe','bank','gas'],gal:['stall','travel','kiosk','atelier'],nat:['exch','bank','pharm','news'],les:['salon','atelier','wedding','dance']};
+G.isAff=k=>{const s=G.get();return !!(s&&G.AFF[s.ch]&&G.AFF[s.ch].includes(k))};
+const oc=G.bizCost;G.bizCost=(k,lv)=>Math.round(oc(k,lv)*(G.isAff(k)?.85:1));
+const opw=G.processWeek;
+G.processWeek=(sum,away)=>{const s=G.get();opw(sum,away);if(s.over)return;
+ let b=0;for(const k of (G.AFF[s.ch]||[])){const lv=s.biz[k];if(!lv||s.closed&&s.closed[k])continue;const L=G.BIZ[k].L[lv-1];b+=(L.inc[0]+L.inc[1])/2*.3}
+ b=Math.round(b*G.eff());if(b>0){s.usd+=b;sum.push(`Ваші справи — ви на них знаєтесь: ще +${G.usdC(b)}.`)}};
+const H={eng:`Відкрийте «СТО в гаражі» (з 1994 року) у вкладці «Справи», потім розширте до «Автосервісу «Мотор»». Фірмова дія «Золоті руки» здешевлює це на 40%.`,
+ tch:`Займайтеся з дітьми й репетиторством, не дайте Сашкові піти на вулицю. У 1998 році освіта дітей має бути 90+.`,
+ box:`Охоронна фірма «Щит» відкривається з 1995 року. Тримайте кримінальну репутацію нижче 40 — її знижує «Допомогти громаді».`,
+ frm:`Відкрийте «Теплицю з помідорами», а з 1995 року розширте до фермерського господарства.`,
+ cop:`Вісім справ, ділова репутація 90+, порядність 60+ і не більше двох темних оборудок.`,
+ gal:`Відкрийте «Контейнер на ринку», з 1995 — «Павільйон «Мода»», а з 1998 — «Торговий центр».`,
+ nat:`Збирайте капітал і зв'язки (15+): «Кредитна спілка» відкривається з 1997 року.`,
+ les:`Відкрийте «Перукарню «Чародійка»», а з 1996 року розширте до салону краси.`};
+for(const k in H)if(G.DREAMS[k])G.DREAMS[k].how=H[k];
+})();
