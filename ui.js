@@ -103,8 +103,8 @@ function pActs(){
  const nextNet=net.find(a=>S.ties<a.net);
  const trips=G.tripActs().map(k=>{const t=G.TRIPS[k],c=G.tripCost(k);const why=S.en<3?'Потрібно 3 сили':S.usd<c?`Потрібно ${G.usd(c)} готівкою`:S.abroad||S.bazaar?'Цього тижня вже зайняті':null;
   return `<button class="act trip" data-trip="${k}" ${why?'disabled':''}><b>${t.n}</b><p>Квиток ${G.usd(c)}${S.biz.travel?' (знижка агенції)':''}. ${t.d}</p><span class="cost">●●● 3 сили, тиждень${why?' · '+why:''}</span></button>`}).join('');
- const wc=G.wheelCost(),fs=S.flags.freeSpin||0;
- const wheel=`<div class="wheelrow"><div><b>Колесо фортуни в ДК</b><small>Раз на тиждень, без витрати сил. Найчастіше — порожньо, але бувають джекпот ×200, «Золотий тиждень», талісман удачі й «Друге дихання».</small></div>${btn('data-wheel',S.wheelW===S.w?'Уже крутили':fs?'Безкоштовний оберт':`Крутнути · ${G.usd(wc)}`,'pri',S.wheelW===S.w||(!fs&&!G.canAny(wc)))}</div>`;
+ const fs=S.flags.freeSpin||0;
+ const wheel=`<div class="wheelrow"><div><b>Ярмарок у ДК</b><small>Раз на тиждень: поставити прилавок, допомогти організаторам, познайомитися з людьми. Без ставок і квитків — лише 1 сила. Порядність підвищує шанс на грамоту й головний приз.</small></div>${btn('data-wheel',S.wheelW===S.w?'Уже були':fs?'Запрошення (без сил)':`Піти · 1 сила`,'pri',S.wheelW===S.w||(!fs&&S.en<1))}</div>`;
  const mgw=S.mgW||{};
  const mgs=`<h4 class="gh4">Ігри</h4><div class="grid"><button class="act" data-mgweek="catch" ${S.en<1||mgw.catch===S.w?'disabled':''}><b>Ігровий автомат «Картата сумка»</b><p>Аркада: ловіть товар, тікайте від митника. Кожні 100 очок — долари; 400+ — вкладиш «Турбо».</p><span class="cost">● 1 сила · раз на тиждень${mgw.catch===S.w?' · уже грали':''}</span></button><button class="act" data-mgweek="memory" ${S.en<1||mgw.memory===S.w?'disabled':''}><b>«Пам'ятка» з Сашком</b><p>Знайдіть пари вкладишів. Стосунки з Сашком, освіта дітей і настрій — тим більше, чим швидше.</p><span class="cost">● 1 сила · раз на тиждень${mgw.memory===S.w?' · уже грали':''}</span></button></div>`;
  return sup+wheel+`<h4 class="gh4">Заробіток</h4><div class="grid">${work.map(actCard).join('')}</div>`+
@@ -286,7 +286,7 @@ function endWeek(){
  startWeek(sum);
 }
 function startWeek(sum){G.prepWeek(sum);hintI=0;save();render()}
-function shareText(en){const c=G.CHARS[S.ch];const md=S.mode==='daily'?`Виклик дня ${dayStr()}`:S.mode==='sprint'?'Спринт: 1993 рік':'Повна кампанія 1993–1998';return `КУПОН '93 — гра про виживання в Україні 90-х.\n${md}. Я грав за: ${c.n}, ${c.role} (${G.DIFF[S.dif].n.toLowerCase()}).\nФінал: «${en.t}». Статок ${G.usdC(en.worth)}, рахунок ${fmt(en.score)}.\nА ти переживеш 90-ті? https://korotycheugen-ui.github.io/kupon93/`}
+function shareText(en){const c=G.CHARS[S.ch];const md=S.mode==='daily'?`Виклик дня ${dayStr()}`:S.mode==='sprint'?'Спринт: 1993 рік':'Повна кампанія 1993–1998';return `КУПОН '93 — гра про виживання в Україні 90-х.\n${md}. Я грав за: ${c.n}, ${c.role} (${G.DIFF[S.dif].n.toLowerCase()}).\nФінал: «${en.t}». Статок ${G.usdC(en.worth)}, рахунок ${fmt(en.score)}.\nДопоміг людям: ${en.helped}${en.honor?' · «Чесний хліб»':''}.\nА ти переживеш 90-ті? https://korotycheugen-ui.github.io/kupon93/`}
 const dayStr=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`};
 const daySeed=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 function showEnd(){
@@ -300,6 +300,7 @@ function showEnd(){
  const txt=shareText(en);
  openModal(`<div class="wk">${S.over==='win'?(S.mode==='full'?'1 січня 1999':'1 січня 1994'):G.dateOf(Math.min(S.w,G.LAST))}${S.mode==='daily'?' · Виклик дня '+dayStr():''}</div><h2>${en.t}</h2><p class="txt">${en.x}</p>
   <div class="sum">${en.fates.map(f=>`<div>${f}</div>`).join('')}</div>
+  <h3 class="h3">Що залишилось після вас</h3><div class="sum legacy">${en.legacy.map(f=>`<div>${f}</div>`).join('')}${en.honor?'<div><b>Відзнака «Чесний хліб»</b> — +20 000 до рахунку.</div>':''}</div>
   <div class="sum"><div>Статок: <b>${G.usdC(en.worth)}</b> · статус «${G.RANKS[S.rank][1]}»</div><div>Рахунок: <b>${fmt(en.score)}</b>${best?' — <b>новий рекорд!</b>':''}</div><div>Справ: ${G.nBiz()} · зв'язків: ${S.ties} · завдань: ${S.st.goals} · поїздок: ${S.st.trips}</div><div>Ділова ${S.repB} · кримінальна ${S.repC} · порядність ${S.repH} · освіта дітей ${S.edu}</div><div>Досягнень: ${Object.keys(meta.ach).length} з ${G.ACH.length}</div></div>
   <h3 class="h3">Ваш фінансовий профіль</h3><div class="bon">${G.profile().map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join('')}</div>
   <textarea class="share" readonly id="shareTxt">${esc(txt)}</textarea>
@@ -516,15 +517,9 @@ function homeSVG(){
 
 /* ---------- КОЛЕСО, ПАСХАЛКИ, ПЕРЕРВА ---------- */
 function wheelSpin(){const b=snap();const r=G.spin();if(!r||typeof r==='string')return toast(esc(r||''));
- const n=G.WHEEL.length,seg=360/n,turn=360*6+(360-(r.seg+.5)*seg);
- const slices=G.WHEEL.map((x,i)=>{const a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,R=100,tx=Math.cos((a0+a1)/2)*60,ty=Math.sin((a0+a1)/2)*60,rot=(i+.5)*seg-90;
-  return `<path d="M0 0 L${(Math.cos(a0)*R).toFixed(2)} ${(Math.sin(a0)*R).toFixed(2)} A${R} ${R} 0 0 1 ${(Math.cos(a1)*R).toFixed(2)} ${(Math.sin(a1)*R).toFixed(2)}Z" fill="${x.c}" stroke="#141519" stroke-width="1.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${rot} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="7.5" fill="#fff" font-family="PT Sans" font-weight="700">${x.n.length>12?x.n.slice(0,12)+'…':x.n}</text>`}).join('');
- const big=['gold','tal','breath','jack'].includes(r.id);
- openModal(`<div class="wk">Колесо фортуни · ДК «Металург»</div><h2>Крутимо!</h2><div class="wheel"><div class="ptr"></div><svg viewBox="-104 -104 208 208" id="whl"><g>${slices}</g><circle r="14" fill="#f2c230" stroke="#141519" stroke-width="2"/></svg></div>
-  <div id="wres" class="wres" hidden><p class="res ${big?'bigwin':''}">${esc(r.t)}</p>${deltas(b,snap())}<button class="ch go" data-back>Далі →</button></div>`);
- const svg=$('#whl'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
- svg.style.transition=red?'none':'transform 3.4s cubic-bezier(.12,.7,.15,1)';requestAnimationFrame(()=>requestAnimationFrame(()=>{svg.style.transform=`rotate(${turn}deg)`}));
- setTimeout(()=>{const w=$('#wres');if(w)w.hidden=false;if(big)toast(`<b>${G.WHEEL[r.seg].n}!</b>`,'ach');G.norm();checkAch();save()},red?50:3500);
+ const big=['gold','cert','breath','main'].includes(r.id);
+ openModal(`<div class="wk">Ярмарок · ДК «Металург»</div><h2>${esc(G.WHEEL[r.seg].n)}</h2><p class="res ${big?'bigwin':''}">${esc(r.t)}</p>${deltas(b,snap())}<button class="ch go" data-back>Далі →</button>`);
+ if(big)toast(`<b>${G.WHEEL[r.seg].n}!</b>`,'ach');G.norm();checkAch();save();
 }
 let logoTaps=0,winTaps=0;
 const WINQ=[`Бабуся Ганна махає з вікна: «Не забудь хліба купити!»`,`Сашко показує у вікно новий вкладиш.`,`Оля зачинила штори — в неї «особисте життя».`,`З вікна пахне борщем.`,`Хтось у вашому вікні вчить англійську: «London is the capital…»`,`Кіт Мурчик дивиться на вас з підвіконня з осудом.`,`На кухні грає радіо: щось про курс купона.`,`Бабуся поливає герань і хреститься на ваш бізнес.`,`Хтось стукає з того боку. Тричі.`];
