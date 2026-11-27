@@ -22,15 +22,23 @@ G.SEAS={winter:'Зима',spring:'Весна',summer:'Літо',autumn:'Осін
 G.CHARS={
  eng:{n:`Микола`,role:`інженер`,bio:`15 років на заводі «Червоний Молот». Золоті руки, але зарплату дають шкарпетками.`,perk:`Ремонтує техніку за гроші. Машини та СТО на 20% дешевші.`,spouse:`Люда`,job:'plant',act:'repair',
   st:{cash:38000,usd:20,food:8,fuel:5,hp:80,mood:60,ties:1,repB:10,repC:0,repH:30,heat:5}},
- tch:{n:`Ірина`,role:`вчителька`,bio:`Вчить математики в школі №12. Учні її люблять, держава — не дуже.`,perk:`Репетиторство. Настрій сім'ї падає повільніше, діти вчаться краще.`,spouse:`Віктор`,job:'school',act:'tutor',
+ tch:{n:`Ірина`,role:`вчителька`,g:'f',bio:`Вчить математики в школі №12. Учні її люблять, держава — не дуже.`,perk:`Репетиторство. Настрій сім'ї падає повільніше, діти вчаться краще.`,spouse:`Віктор`,job:'school',act:'tutor',
   st:{cash:30000,usd:10,food:8,fuel:5,hp:80,mood:70,ties:2,repB:0,repC:0,repH:50,heat:2}},
  box:{n:`Віталій`,role:`екс-боксер`,bio:`Майстер спорту, тренер у напівживому спортзалі. Його поважають на районі. Поки що.`,perk:`Підробляє охоронцем. Рекет чіпляється вдвічі рідше.`,spouse:`Тамара`,job:'gym',act:'guard',
   st:{cash:25000,usd:30,food:8,fuel:5,hp:95,mood:55,ties:1,repB:0,repC:15,repH:20,heat:8}},
  frm:{n:`Петро`,role:`колгоспник`,bio:`Тракторист колгоспу «Світанок». Город, кури, погріб — а грошей ні копійки.`,perk:`Дача родить на 60% більше. Гонить самогон. Теплиця на 40% дешевша.`,spouse:`Марічка`,job:'kolhosp',act:'moonshine',
   st:{cash:12000,usd:5,food:24,fuel:10,hp:85,mood:60,ties:1,repB:0,repC:0,repH:35,heat:3}},
- cop:{n:`Олег`,role:`кооператор`,bio:`Колишній комсорг, тепер «бізнесмен». Знає всіх і всім винен.`,perk:`Стартовий капітал і зв'язки. Оптова база. Справи на 15% дешевші.`,spouse:`Світлана`,job:null,act:'wholesale',
+ cop:{n:`Олег`,role:`кооператор`,g:'m',bio:`Колишній комсорг, тепер «бізнесмен». Знає всіх і всім винен.`,perk:`Стартовий капітал і зв'язки. Оптова база. Справи на 15% дешевші.`,spouse:`Світлана`,job:null,act:'wholesale',
   st:{cash:60000,usd:150,food:6,fuel:4,hp:75,mood:55,ties:3,repB:25,repC:5,repH:10,heat:12}}
+,
+ gal:{n:`Галина`,role:`човничка`,g:'f',bio:`Колишня інженерка НДІ. Тепер — картаті сумки, автобус до Стамбула й «митнику, давайте домовимось».`,perk:`Поїздки на 30% дешевші, митниця вдвічі рідше забирає товар. «Обдзвонити клієнток» — продати товар без базару.`,spouse:`Сергій`,job:null,act:'clients',
+  st:{cash:20000,usd:90,food:8,fuel:5,hp:85,mood:60,ties:3,repB:10,repC:0,repH:30,heat:6}},
+ nat:{n:`Наталя`,role:`бухгалтерка`,g:'f',bio:`Головна бухгалтерка «Облпостачу». Бачить усі «чорні каси» міста — і мовчить.`,perk:`Веде бухгалтерію на стороні. Кредит дешевший, податкова лагідніша, піраміди видно за два місяці до краху.`,spouse:`Андрій`,job:'office',act:'books',
+  st:{cash:42000,usd:25,food:8,fuel:5,hp:80,mood:60,ties:2,repB:15,repC:0,repH:40,heat:3}},
+ les:{n:`Леся`,role:`перукарка`,g:'f',bio:`Майстриня з перукарні «Чародійка». Знає всі плітки міста й половину його секретів.`,perk:`Стриже вдома за гроші й плітки — плітки підказують ажіотаж на товари. Салони краси й ательє на 40% дешевші.`,spouse:`Тарас`,job:'salonjob',act:'haircut',
+  st:{cash:30000,usd:15,food:8,fuel:5,hp:85,mood:65,ties:3,repB:5,repC:0,repH:35,heat:3}}
 };
+G.LOOKS=[{n:`Скромний образ`,d:`+$20 на старті`,f:s=>{s.usd+=20}},{n:`Діловий образ`,d:`ділова репутація +6`,f:s=>{s.repB+=6}},{n:`Яскравий образ`,d:`зв'язки +1, настрій +6`,f:s=>{s.ties+=1;s.mood+=6}}];
 G.DIFF=[{n:`Легко`,d:`Більше запасів, м'якші удари долі.`},{n:`Нормально`,d:`Так, як було.`},{n:`Хардкор`,d:`Дорожча їжа, злий рекет, сім'я втомлюється швидше.`}];
 
 const JOBS={
@@ -38,7 +46,10 @@ const JOBS={
  school:{n:`Школа №12`,t:[6,6,7,8,10,11],pc:.6,pb:.1,barter:['sugar','socks']},
  gym:{n:`Спортзал «Динамо»`,t:[5,5,6,7,8,9],pc:.45,pb:.15,barter:['vodka','cig']},
  kolhosp:{n:`Колгосп «Світанок»`,t:[4,4,5,5,6,6],pc:.22,pb:0,food:.65},
- dole:{n:`Біржа праці`,t:[2,2,2,3,3,3],pc:.8,pb:0}
+ dole:{n:`Біржа праці`,t:[2,2,2,3,3,3],pc:.8,pb:0},
+ office:{n:`Бухгалтерія «Облпостачу»`,t:[8,8,9,11,12,13],pc:.55,pb:.2,barter:['sugar','crystal','vodka']},
+ salonjob:{n:`Перукарня «Чародійка»`,t:[5,5,6,7,9,10],pc:.6,pb:.05,barter:['socks','gum']},
+ civil:{n:`Міська адміністрація`,t:[10,10,11,13,15,17],pc:.9,pb:0}
 };
 G.JOBS=JOBS;
 
@@ -126,7 +137,22 @@ G.BIZ={
   {n:`Салон мобільного зв'язку`,c:5000,inc:[200,350],h:4,y:1998}]},
  bank:{d:`Гроші роблять гроші.`,L:[
   {n:`Кредитна спілка`,c:10000,inc:[300,500],h:8,y:1997,ties:15},
-  {n:`Комерційний банк`,c:50000,inc:[1500,2400],h:12,y:1998,ties:30}]}
+  {n:`Комерційний банк`,c:50000,inc:[1500,2400],h:12,y:1998,ties:30}]},
+ atelier:{d:`Шиття на замовлення: від весільних суконь до костюмів для «нових».`,L:[
+  {n:`Ательє «Модна штучка»`,c:500,inc:[16,30],h:1,y:1993},
+  {n:`Будинок моди`,c:5000,inc:[140,230],h:3,y:1996}]},
+ pastry:{d:`Пиріжки, торти, «Наполеон» на замовлення.`,L:[
+  {n:`Кулінарія «Пиріжкова»`,c:700,inc:[22,40],h:1,y:1993,food:1},
+  {n:`Кондитерська «Наполеон»`,c:4500,inc:[130,210],h:2,y:1996,food:2}]},
+ dance:{d:`Танці для дітей і дорослих — радість без рекету.`,L:[
+  {n:`Студія танців`,c:600,inc:[18,34],h:1,y:1994},
+  {n:`Школа танців «Грація»`,c:3500,inc:[110,180],h:2,y:1996}]},
+ wedding:{d:`Сукні, ресторани, фото — люди одружуються навіть у кризу.`,L:[
+  {n:`Весільний салон «Лебідь»`,c:1400,inc:[45,85],h:2,y:1995},
+  {n:`Весільна агенція «під ключ»`,c:6000,inc:[170,280],h:3,y:1997}]},
+ kinder:{d:`Приватна освіта: діти доглянуті, ваші — теж. Освіта дітей +1 щотижня.`,L:[
+  {n:`Приватний садочок`,c:1600,inc:[50,90],h:1,y:1995,edu:1},
+  {n:`Приватна школа`,c:9000,inc:[240,360],h:2,y:1997,edu:1}]}
 };
 G.ITEMS={
  door:{cat:'Житло',L:[
@@ -213,7 +239,7 @@ G.CLIENTS=[
 let S=null;
 G.get=()=>S;G.set=s=>{S=s};
 G.rng=()=>{if(S&&S.seeded){let t=S.rngState=(S.rngState+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}return Math.random()};
-G.fresh=(ch,dif,mode,seed)=>{
+G.fresh=(ch,dif,mode,seed,look,story,kids)=>{
  const c=G.CHARS[ch],st=c.st;
  const s={v:4,ch,dif,w:1,cash:st.cash,usd:st.usd+(dif===0?30:0),food:st.food+(dif===0?6:0),fuel:st.fuel,hp:st.hp,mood:st.mood,heat:st.heat,ties:st.ties,
   repB:st.repB,repC:st.repC,repH:st.repH,edu:40,en:3,rate:650,lastRate:650,
@@ -224,11 +250,11 @@ G.fresh=(ch,dif,mode,seed)=>{
   goals:[],netW:{},mod:null,seen:{},recent:[],rank:0,helper:false,coffeeW:0,bonusEn:0,hints:true,
   modal:null,over:null,lastEv:null,newAch:[],newMsg:[],yearSum:null,news:''};
  for(const k in G.GOODS){s.inv[k]=0;s.px[k]=G.GOODS[k].p}
- s.mode=mode||'full';s.endW=s.mode==='full'?LAST:52;if(seed){s.seeded=1;s.rngState=seed|0;s.seed=seed}s.stk={};
- S=s;indexSalary();G.newGoals();S.en=G.maxEn();
+ s.mode=mode||'full';s.endW=s.mode==='full'?LAST:52;if(seed){s.seeded=1;s.rngState=seed|0;s.seed=seed}s.stk={};s.rel={sp:60,ol:60,sa:60,gr:70,fr:50};s.decor={wall:0,cur:0,rug:1,fl:0};s.city='home';
+ S=s;if(look!=null){s.look=look;G.LOOKS[look].f(s)}if(story||kids)s.story=1;if(kids)s.kids=1;indexSalary();G.newGoals();S.en=G.maxEn();
  return s;
 };
-const job=()=>{const c=G.CHARS[S.ch];if(!c.job)return null;if(c.job==='plant'&&S.flags.plantClosed)return JOBS.dole;return JOBS[c.job]};
+const job=()=>{const c=G.CHARS[S.ch];if(S.career==='civil')return JOBS.civil;if(S.career==='biz')return null;if(!c.job)return null;if(c.job==='plant'&&S.flags.plantClosed)return JOBS.dole;return JOBS[c.job]};
 G.job=job;
 function indexSalary(){const J=job();if(J)S.salary=Math.round(J.t[yi(S.w)]*4*S.rate*(isGrn()?100:1))/(isGrn()?100:1)}
 
@@ -244,7 +270,7 @@ G.B=()=>{const t=S.ties,rb=S.repB,rc=S.repC;
   spread:Math.max(.012,.04-t*.0005-(S.mod&&S.mod.id==='fx'?.025:0)),
   orderRew:1+Math.min(.5,t*.008+rb*.003),
   orderCh:Math.min(.3,t*.005),
-  loanRate:Math.max(.012,.025-rb*.0001-t*.0001),
+  loanRate:Math.max(.01,.025-rb*.0001-t*.0001-(S.ch==='nat'?.005:0)),
   pay:Math.min(.25,t*.006)+(S.mod&&S.mod.id==='jobs'?.25:0),
   tax:Math.max(.3,1-t*.012)
  }};
@@ -276,14 +302,40 @@ G.buyItem=k=>{const nx=G.itemNext(k);if(!nx)return `Максимум`;if(nx.why)
 G.giveItem=(k,lv)=>{while((S.items[k]||0)<lv)applyItem(k,S.items[k]||0)};
 
 /* ---------- СИЛИ ---------- */
-G.RANKS=[[0,`Злидар`],[150,`Виживальник`],[500,`Човник`],[1500,`Ларьочник`],[5000,`Комерсант`],[15000,`Бізнесмен`],[45000,`Новий українець`],[120000,`Магнат`],[300000,`Олігарх`]];
+G.RANKS=[[0,`Злидар`],[150,`Виживальник`],[500,`Човник`],[1500,`Ларьочник`],[5000,`Комерсант`],[15000,`Бізнесмен`],[45000,`Новий українець`],[120000,`Магнат`],[500000,`Олігарх`]];
 G.rankOf=v=>{let i=0;G.RANKS.forEach((r,j)=>{if(v>=r[0])i=j});return i};
 G.rankEn=()=>(S.rank>=3?1:0)+(S.rank>=5?1:0)+(S.rank>=7?1:0);
-G.maxEn=()=>{let e=3+G.itemFx().en+(S.helper?1:0)+G.rankEn()+(S.flags.extraEn||0)+(S.flags.turbo?1:0);if(S.mood>=80)e++;if(S.mood<30)e--;if(S.hp<40)e--;return clamp(e,2,7)};
+G.maxEn=()=>{let e=3+G.itemFx().en+(S.helper?1:0)+G.rankEn()+(S.flags.extraEn||0)+(S.flags.turbo?1:0)+(S.career==='biz'?1:0)-(S.flags.baby&&S.w-S.flags.baby<26?1:0);if(S.mood>=80)e++;if(S.mood<30)e--;if(S.hp<40)e--;return clamp(e,2,7)};
 G.helperCost=()=>[5,6,8,10,12,14][yi(S.w)];
 G.coffeeCost=()=>Math.round([1.5,2,2.5,3,3,3.5][yi(S.w)]*10)/10;
 G.coffee=()=>{if(S.coffeeW===S.w)return `Друга кава не допоможе — серце не залізне`;if(!payAny(G.coffeeCost()))return `Не вистачає грошей`;S.coffeeW=S.w;S.en++;S.hp-=1;return {t:`Кава «Пеле» з цикорієм. +1 сила цього тижня.`}};
 G.setHelper=on=>{if(on&&!canAny(G.helperCost()))return `Не вистачає на першу зарплату`;S.helper=!!on;if(on){S.en++;G.grant('helper')}return {t:on?`Найняли помічника Василя. +1 сила щотижня за ${G.usd(G.helperCost())}.`:`Василь пішов. Без образ.`}};
+
+/* ---------- СТОСУНКИ ---------- */
+G.relName=k=>({sp:CH().spouse,ol:`Оля`,sa:`Сашко`,gr:`Бабуся Ганна`,fr:CH().g==='f'?`Подруга Тетяна`:`Друг Ігор`})[k];
+const TALK={
+ sp:[`Сиділи на кухні до ночі й згадували, як познайомились на танцях у ДК.`,`Разом ліпили вареники й сміялися з сусіда Жори.`,`Поговорили чесно: про гроші, страхи й мрії. Стало легше обом.`,`Прогулялися парком, як у молодості. Без розмов про курс.`],
+ ol:[`Оля показала вірші, які пише потайки. Ви не знали, що вона так тонко відчуває.`,`Ходили з Олею по магазинах — дивились, не купували. Сміялись цілий день.`,`Оля розповіла про хлопця з паралельного класу. Ви вперше просто слухали.`,`Разом готувались до контрольної. Оля сказала: «Дякую, що ти поруч».`],
+ sa:[`Сашко вчив вас грати в «Денді». Ви програли «Танчики» з рахунком 0:7.`,`Ганяли м'яча за гаражами. Сашко гордий, що його бачили з вами.`,`Майстрували разом шпаківню. Тепер вона висить на балконі.`,`Сашко розповів, хто кривдить його в школі. Ви вирішили це разом.`],
+ gr:[`Бабуся Ганна розповідала про голод 1947-го й як вони вижили. Ваші проблеми здались меншими.`,`Пили чай з бабусиним вишневим варенням. Вона дала пораду, яка справді спрацювала.`,`Бабуся навчила Олю пекти пиріжки. Ви дивились і мовчали від тепла.`,`Відвезли бабусю на цвинтар до діда. Вона довго тримала вас за руку.`],
+ fr:[`Зустрілися на каві й проговорили три години — як у студентські роки.`,`Допомогли одне одному з переїздом шафи. І з порадою щодо справ.`,`Дружня розмова — і раптом ідея, як заробити.`,`Сходили в кіно на новий фільм. Просто відпочили.`]
+};
+G.talk=k=>{if(S.en<1)return `Немає сил`;if(S.talkW&&S.talkW[k]===S.w)return `Уже говорили цього тижня`;S.talkW=S.talkW||{};S.talkW[k]=S.w;S.en--;S.rel[k]+=12;S.mood+=3;S.st.family++;
+ if(k==='sa'||k==='ol')S.edu+=2;if(k==='gr'&&R()<.3)S.food+=2;if(k==='fr'&&R()<.25)S.ties++;
+ const t=`${G.relName(k)}: ${pick(TALK[k])}`;G.log(t);norm();return {t}};
+G.relFx=k=>({sp:S.rel.sp>=70?`підтримує вас: дохід справ +5%`:S.rel.sp<25?`відчуження — може бути криза`:`від 70 — дохід справ +5%`,
+ ol:S.rel.ol>=70?`довіряє вам: освіта +1 щотижня, вступ легший`:`від 70 — освіта +1 щотижня`,
+ sa:S.rel.sa<35?`віддаляється — ризик поганої компанії`:S.rel.sa>=70?`слухає вас: освіта +1 щотижня`:`нижче 35 — ризик поганої компанії`,
+ gr:S.rel.gr>=70?`пече пиріжки: їжа +1 щотижня`:`від 70 — їжа +1 щотижня`,
+ fr:S.rel.fr>=60?`дасть позику без відсотків (вкладка «Гроші»)`:`від 60 — позика без відсотків`})[k];
+G.floanOp=op=>{if(op==='take'){if(S.rel.fr<60)return `Ще не настільки близькі`;if(S.floan>0)return `Спершу поверніть попередню`;const u=Math.round(150+S.ties*8);S.floan=u;S.floanW=S.w;S.usd+=u;return {t:`${G.relName('fr')} позичає ${G.usd(u)} без відсотків. Поверніть протягом півроку.`}}
+ if(!S.floan)return;if(S.usd<S.floan)return `Потрібно ${G.usd(S.floan)}`;S.usd-=S.floan;S.floan=0;S.rel.fr+=8;return {t:`Борг повернено. Дружба міцніша.`}};
+/* ---------- ДЕКОР І МІСТО ---------- */
+G.DECOR={wall:[`Бежеві шпалери`,`Зелені в смужку`,`Блакитні з квітами`,`Бордові «під ремонт»`],cur:[`Тюль`,`Червоні штори`,`Сині штори`,`Жовті штори`],rug:[`Без килима`,`Килим на стіні`],fl:[`Без квітів`,`Герань на підвіконні`,`Фікус і фіалки`]};
+G.setDecor=(k,v)=>{S.decor[k]=v;if(S.decorW!==S.w){S.decorW=S.w;S.mood+=2;norm();return {t:`Затишніше! Настрій +2.`}}return {t:`Готово.`}};
+G.CITIES={home:{n:`Рідне місто`,inc:1,food:1,rent:0,heat:0,orders:0},kyiv:{n:`Київ`,inc:1.2,food:1.25,rent:1,heat:0,orders:.1},odesa:{n:`Одеса`,inc:1.08,food:1.05,rent:0,heat:2,orders:.05}};
+G.cityR=()=>G.CITIES[S.city||'home'];
+G.rentCost=()=>G.cityR().rent?[6,8,10,14,18,20][yi(S.w)]:0;
 
 /* ---------- ГРОШІ ---------- */
 const isGrn=()=>S.w>=REFORM;
@@ -304,7 +356,7 @@ const payAny=u=>{if(payL(u))return true;if(S.usd>=u){S.usd-=u;return true}return
 G.payL=payL;G.canAny=canAny;G.payAny=payAny;
 const crisisMul=()=>S.flags.crisis?.8:1;
 const modId=()=>S.mod&&S.mod.id;
-G.foodUSD=()=>[.8,1,1.25,1.5,1.7,1.8][yi(S.w)]*(S.dif===2?1.3:1)*crisisMul()*(1-Math.min(.3,G.itemFx().foodDisc))*(modId()==='deficit'?1.4:modId()==='harvest'?.75:1);
+G.foodUSD=()=>[.8,1,1.25,1.5,1.7,1.8][yi(S.w)]*(S.dif===2?1.3:1)*crisisMul()*(1-Math.min(.3,G.itemFx().foodDisc))*G.cityR().food*(modId()==='deficit'?1.4:modId()==='harvest'?.75:1);
 G.fuelUSD=()=>[.8,1,1.25,1.5,1.7,1.8][yi(S.w)]*(S.dif===2?1.3:1)*1.6*(season(S.w)==='winter'?1.3:1);
 G.demand=k=>{const d=G.GOODS[k].dem;let m=d&&d[yearOf(S.w)]||1;if(S.mod&&S.mod.g===k)m*=S.mod.m;return m};
 G.buyP=k=>S.px[k]*G.demand(k)*1.12*(S.wholesale?.75:1)*(modId()==='cheap'?.8:1);
@@ -313,7 +365,7 @@ G.sellQuote=(k,q)=>{let p=S.px[k],t=0;for(let i=0;i<q;i++){t+=p*G.demand(k)*.88*
 G.buyQuote=(k,q)=>G.buyP(k)*q;
 G.maxBuy=k=>S.abroad?Math.floor(S.usd/G.GOODS[k].ap):Math.floor(S.cash/Math.max(1e-9,loc(G.buyP(k))));
 G.exQuote=(dir,u)=>{const sp=G.B().spread;return dir>0?(isGrn()?Math.round(u*S.rate*(1+sp)*100)/100:Math.round(u*S.rate*(1+sp))):(isGrn()?Math.round(u*S.rate*(1-sp)*100)/100:Math.round(u*S.rate*(1-sp)))};
-G.tripCost=k=>Math.round(G.TRIPS[k].c*(1+.06*yi(S.w))*(S.biz.travel?.7:1));
+G.tripCost=k=>Math.round(G.TRIPS[k].c*(1+.06*yi(S.w))*(S.biz.travel?.7:1)*(S.ch==='gal'?.7:1)*(S.city==='odesa'&&k==='tr'?.6:1));
 G.certPrice=()=>({1995:8,1996:12,1997:6})[yearOf(S.w)]||5;
 G.bizValue=()=>{let v=0;for(const k in S.biz){const lv=S.biz[k];for(let i=0;i<lv;i++)v+=G.BIZ[k].L[i].c}return v};
 G.homeValue=()=>G.itemValue();
@@ -332,6 +384,7 @@ G.roofFee=()=>Math.max(S.roof==='police'?4:5,Math.round(G.estIncome()*(S.roof===
 G.loanMax=()=>Math.max(0,Math.round(100+G.bizValue()*.5+G.itemValue()*.3+S.repB*20-S.loan));
 
 function norm(){
+ if(S.rel)for(const k in S.rel)S.rel[k]=clamp(Math.round(S.rel[k]),0,100);
  for(const k of['hp','mood','heat','repB','repC','repH','edu','ties'])S[k]=clamp(Math.round(S[k]),0,100);
  for(const k of['food','fuel','certs','shares'])S[k]=Math.max(0,Math.round(S[k]));
  S.cash=Math.max(0,isGrn()?Math.round(S.cash*100)/100:Math.round(S.cash));
@@ -353,7 +406,7 @@ G.ACTS=[
   fx:()=>{const J=job(),r=R();
    if(J.food&&r<J.food){const f=rint(3,5);S.food+=f;return `Колгосп розрахувався натурою: їжа +${f}.`}
    if(r<J.pc+G.B().pay){const k=Math.round(S.salary/4*(isGrn()?100:1))/(isGrn()?100:1);S.cash+=k;if(S.ch==='tch')S.edu+=1;return `Каса відкрилась! ${G.money(k)} на руки. Витратьте, поки не знецінились.`}
-   if(r<J.pc+G.B().pay+J.pb){const g=pick(J.barter);const q=g==='socks'?rint(15,30):g==='sugar'||g==='vodka'?1:rint(1,3);S.inv[g]+=q;return `Зарплату видали бартером: ${G.GOODS[g].n} × ${q}. Тепер це ваша проблема.`}
+   if(r<J.pc+G.B().pay+J.pb){const bl=J.barter.filter(k=>!(S.kids&&G.KIDS_NO_GOODS.includes(k)));const g=pick(bl.length?bl:['socks','sugar']);const q=g==='socks'?rint(15,30):g==='sugar'||g==='vodka'?1:rint(1,3);S.inv[g]+=q;return `Зарплату видали бартером: ${G.GOODS[g].n} × ${q}. Тепер це ваша проблема.`}
    S.mood-=3;return pick([`Каса закрита. Директор «на нараді в Києві».`,`Зарплату затримують. Знову. Пограли в доміно з колегами.`,`Бухгалтерка розвела руками: «Грошей нема, чекайте».`])}},
  {id:'bazaar',c:1,n:()=>`Стати на базарі`,
   d:()=>S.bazaar?`Ви вже на базарі — торгуйте у вкладці «Базар».`:`Відкриває купівлю й продаж товару на цей тиждень.`,
@@ -389,7 +442,7 @@ G.ACTS=[
  {id:'guard',c:1,n:()=>`Охорона дискотеки`,vis:()=>S.ch==='box',
   d:()=>`Стояти на дверях ДК: ≈${G.usd(11)}. Увага +3, кримінальна репутація +1.`,
   fx:()=>{const u=8+R()*6*(modId()==='tips'?1.5:1);S.cash+=loc(u);S.heat+=3;S.repC+=1;S.hp-=2;return `Ніч на дверях. Двоє «гостей» передумали заходити. ${G.money(loc(u))}.`}},
- {id:'moonshine',c:1,n:()=>`Гнати самогон`,vis:()=>S.ch==='frm',
+ {id:'moonshine',c:1,n:()=>`Гнати самогон`,vis:()=>S.ch==='frm'&&!S.kids,
   d:()=>`Мішок цукру (або ≈${G.usd(4)}) → 2 ящики «горілки». Увага +3.`,
   ok:()=>S.inv.sugar<1&&!canAny(4)?`Нема цукру`:null,
   fx:()=>{if(S.inv.sugar>0)S.inv.sugar--;else payAny(4);S.inv.vodka+=2;S.heat+=3;return `Апарат гуде в сараї. Два ящики первака — продайте на базарі.`}},
@@ -403,12 +456,32 @@ G.ACTS=[
   d:()=>`Перевірити касу, вирішити питання: дохід справ ×1,25 цього тижня, увага −4.`,
   ok:()=>S.manage?`Вже об'їхали`:null,
   fx:()=>{S.manage=true;S.heat-=4;S.repB+=1;return pick([`Продавчиня перестала «помилятися» в касі. Дохід цього тижня ×1,25.`,`Поміняли постачальника пива — дешевше на третину.`,`Навели порядок. Підлеглі бояться і поважають.`])}},
- {id:'kum',c:1,n:()=>`Посидіти з кумом`,net:1,
-  d:()=>S.ties>=15?`Кум уже познайомив вас з усіма. Тепер — тільки душевні посиденьки: настрій +3.`:`Пляшка й закуска ≈ ${G.usd(3)} (або ящик горілки). Зв'язки +1 (до 15).`,
+ {id:'clients',c:1,n:()=>`Обдзвонити клієнток`,vis:()=>S.ch==='gal',
+  d:()=>`Постійні клієнтки беруть товар без базару на 10% дорожче: до 8 одиниць. Ділова репутація +1.`,
+  ok:()=>!Object.keys(G.GOODS).some(k=>S.inv[k]>0)?`Нема товару`:null,
+  fx:()=>{let left=8,tot=0;for(const k of Object.keys(G.GOODS).sort((a,b)=>S.px[b]-S.px[a])){const q=Math.min(left,S.inv[k]);if(q>0){tot+=G.sellQuote(k,q)*1.1;S.inv[k]-=q;left-=q}if(!left)break}
+   S.cash+=loc(tot);S.st.sold+=tot;S.repB+=1;return `Клієнтки розібрали ${8-left} од. товару за ${G.moneyC(loc(tot))}. «Галю, а ще привезеш?»`}},
+ {id:'books',c:1,n:()=>`Бухгалтерія на стороні`,vis:()=>S.ch==='nat',
+  d:()=>`Звести баланс кооперативу чи ларьку: ≈${G.usd(yearOf(S.w)<1996?7:12)}. Іноді — зв'язки.`,
+  fx:()=>{const u=((yearOf(S.w)<1996?5:9)+R()*5)*(modId()==='tips'?1.5:1);S.cash+=loc(u);S.repB+=1;if(R()<.3){S.ties++;return `Звели баланс директорові ринку. ${G.money(loc(u))} і зв'язки +1. Він тепер ваш боржник.`}return `Квартальний звіт для «Ромашки» здано. ${G.money(loc(u))}.`}},
+ {id:'haircut',c:1,n:()=>`Стригти вдома`,vis:()=>S.ch==='les',
+  d:()=>`Клієнтки приходять на кухню: ≈${G.usd(yearOf(S.w)<1996?5:9)}, а з ними — плітки про те, що скоро подорожчає.`,
+  fx:()=>{const u=((yearOf(S.w)<1996?3:6)+R()*5)*(modId()==='tips'?1.5:1);S.cash+=loc(u);S.mood+=1;if(R()<.25)S.ties++;
+   if(R()<.3){const g=pick(G.availGoods());S.mod={id:'hot',g,m:1.5,t:`Плітки з крісла`,d:`Клієнтка проговорилась: «${G.GOODS[g].n}» цього тижня йдуть утридорога (×1,5).`};return `Дружина митника, поки сохла хімія, розповіла: «${G.GOODS[g].n}» зараз підуть утридорога! ${G.money(loc(u))}.`}
+   return pick([`Хімія, стрижка «каскад» і новини всього району. ${G.money(loc(u))}.`,`Підстригли пів під'їзду. ${G.money(loc(u))} і свіжі плітки.`])}},
+ {id:'club',c:1,n:()=>`Клуб ділових жінок`,net:8,vis:()=>G.CHARS[S.ch].g==='f'&&yearOf(S.w)>=1994,
+  d:()=>`Підприємниці міста: чай, ідеї, взаємодопомога. ≈${G.usd(netCost(20))}. Зв'язки +2 (до 40), ділова репутація +3, шанс на ідею чи клієнтку. Раз на тиждень.`,
+  ok:()=>S.ties<8?`Відкриється з 8 зв'язків`:S.netW.club===S.w?`Раз на тиждень`:!canAny(netCost(20))?`Потрібно ${G.usd(netCost(20))}`:null,
+  fx:()=>{S.netW.club=S.w;payAny(netCost(20));S.ties+=S.ties<40?2:0;S.repB+=3;S.st.net++;S.rel.fr+=4;const r=R();
+   if(r<.3){S.flags.boost=(S.flags.boost||0)+3;return `Власниця мережі аптек поділилась ідеєю для вашої справи. Три тижні дохід +20%. Зв'язки +2.`}
+   if(r<.55&&S.orders.length<4){newOrder(1.3);return `Учасниця клубу стала вашою клієнткою — нове вигідне замовлення! Зв'язки +2.`}
+   return pick([`Обговорили податки, дітей і де брати гарний товар. Зв'язки +2.`,`Голова клубу пообіцяла познайомити вас із «потрібною людиною» в мерії. Зв'язки +2.`])}},
+ {id:'kum',c:1,n:()=>G.CHARS[S.ch].g==='f'?`Посидіти з кумою`:`Посидіти з кумом`,net:1,
+  d:()=>S.ties>=15?`Кум уже познайомив вас з усіма. Тепер — тільки душевні посиденьки: настрій +3.`:S.kids?`Чай з тортом ≈ ${G.usd(3)}. Зв'язки +1 (до 15).`:`Пляшка й закуска ≈ ${G.usd(3)} (або ящик горілки). Зв'язки +1 (до 15).`,
   ok:()=>S.inv.vodka<1&&!canAny(3)?`Нема з чим іти`:null,
   fx:()=>{if(!payAny(3))S.inv.vodka--;S.hp-=2;S.st.net++;if(S.ties>=15){S.mood+=3;return `Кум уже познайомив вас з усіма, кого знав. Посиділи душевно, але нових зв'язків тут не буде — шукайте вище.`}S.ties++;
    return pick([`Кум знає всіх: від митника до начальника РУВС. Зв'язки +1.`,`Кум розповів, де брати дефіцит. Зв'язки +1.`,`До ранку вирішили долю країни. І заодно ваші справи. Зв'язки +1.`])}},
- {id:'sauna',c:1,n:()=>`Сауна з «потрібними людьми»`,net:5,
+ {id:'sauna',c:1,vis:()=>!S.kids,n:()=>`Сауна з «потрібними людьми»`,net:5,
   d:()=>`Директор ринку, заступник начальника митниці, віники. ≈${G.usd(netCost(15))}. Зв'язки +2 (до 30), здоров'я +2, шанс на вигідну підказку. Раз на тиждень.`,
   ok:()=>S.ties<5?`Відкриється з 5 зв'язків`:S.netW.sauna===S.w?`Раз на тиждень`:!canAny(netCost(15))?`Потрібно ${G.usd(netCost(15))}`:null,
   fx:()=>{S.netW.sauna=S.w;payAny(netCost(15));S.ties+=S.ties<30?2:0;S.hp+=2;S.repB+=1;S.st.net++;
@@ -420,7 +493,7 @@ G.ACTS=[
   fx:()=>{S.netW.resto=S.w;payAny(netCost(60));S.ties+=S.ties<50?3:1;S.heat-=8;S.repB+=2;S.st.net++;
    if(R()<.4&&S.orders.length<4){newOrder(1.4);return `Заступник мера згадав, що районній лікарні треба постачальник. Нове вигідне замовлення! Зв'язки +3.`}
    return `Чиновник довго хвалив ваш бізнес і обіцяв «прикрити від перевірок». Увага −8, зв'язки +3.`}},
- {id:'hunt',c:1,n:()=>`Полювання з генералом`,net:25,
+ {id:'hunt',c:1,vis:()=>!S.kids,n:()=>`Полювання з генералом`,net:25,
   d:()=>`Мисливське господарство, баня, генерал міліції і прокурор області. ≈${G.usd(netCost(250))}. Зв'язки +4 (до 75), увага −20, може закрити кримінальну справу. Раз на 3 тижні.`,
   ok:()=>S.ties<25?`Відкриється з 25 зв'язків`:S.w-(S.netW.hunt||-9)<3?`Раз на 3 тижні`:!canAny(netCost(250))?`Потрібно ${G.usd(netCost(250))}`:null,
   fx:()=>{S.netW.hunt=S.w;payAny(netCost(250));S.ties+=S.ties<75?4:1;S.heat-=20;S.repB+=3;S.repC+=1;S.st.net++;
@@ -436,7 +509,7 @@ G.ACTS=[
   fx:()=>{S.edu+=5;S.mood+=3;S.st.kids++;if(R()<.2){const st=G.giveSticker();return `Сашко після уроків похвалився новим вкладишем: «${G.STK[st][0]}»! Освіта дітей +5.`}return pick([`Розібрали з Олею англійські часи. Сашко нарешті зрозумів дроби.`,`Читали вголос «Кобзаря». Сашко заснув на другій сторінці, але слухав.`,`Вирішили задачі з фізики. Оля сказала: «Ти найкращий репетитор».`])}},
  {id:'family',c:1,n:()=>`Вечір з родиною`,
   d:()=>`Чай, лото, «Поле чудес». Настрій +12, здоров'я +3.`,
-  fx:()=>{S.mood+=12;S.hp+=3;S.st.family++;return pick([`Діти сміялися, ${CH().spouse} вперше за місяць не рахує гроші.`,`Грали в лото на сірники. Бабуся Ганна виграла все.`,`Дивились «Санта-Барбару» всією сім'єю. Сварились, хто кого любить.`])}},
+  fx:()=>{S.mood+=12;S.hp+=3;S.st.family++;for(const k in S.rel)S.rel[k]+=3;return pick([`Діти сміялися, ${CH().spouse} вперше за місяць не рахує гроші.`,`Грали в лото на сірники. Бабуся Ганна виграла все.`,`Дивились «Санта-Барбару» всією сім'єю. Сварились, хто кого любить.`])}},
  {id:'charity',c:1,n:()=>`Допомогти громаді`,
   d:()=>`Ремонт дитсадка, допомога лікарні, пенсіонерам. ≈${G.usd(netCost(10))}. Кримінальна репутація −4, порядність +3, увага −3.`,
   ok:()=>!canAny(netCost(10))?`Потрібно ${G.usd(netCost(10))}`:null,
@@ -454,7 +527,8 @@ G.doAct=id=>{const a=G.ACTS.find(x=>x.id===id);if(!a)return;if(S.en<a.c)return `
  S.en-=a.c;const t=a.fx();G.log(t);norm();return {t}};
 
 /* ---------- РИНОК ---------- */
-G.availGoods=()=>Object.keys(G.GOODS).filter(k=>G.GOODS[k].y<=yearOf(S.w));
+G.KIDS_NO_GOODS=['vodka','cig','spirit'];
+G.availGoods=()=>Object.keys(G.GOODS).filter(k=>G.GOODS[k].y<=yearOf(S.w)&&!(S.kids&&G.KIDS_NO_GOODS.includes(k)));
 G.trade=(k,dir,q)=>{
  const g=G.GOODS[k];
  if(S.abroad){if(g.ab!==S.abroad)return `Тут цього не продають`;const c=g.ap*q;if(S.usd<c)return `Не вистачає доларів`;S.usd-=c;S.inv[k]+=q;return {t:`Куплено: ${g.n} × ${q} за ${G.usd(c)}`}}
@@ -474,7 +548,8 @@ G.exch=(dir,u)=>{
 };
 G.shop=(what,q)=>{const u=(what==='food'?G.foodUSD():G.fuelUSD())*q;if(!payL(u)){if(S.usd>=u*1.05){S.usd-=u*1.05}else return `Не вистачає грошей`}
  S[what]+=q;norm();return {t:`${what==='food'?'Їжа':'Паливо'} +${q}`}};
-G.bizCost=(k,lv)=>{let c=G.BIZ[k].L[lv].c*(1-G.B().disc);if(S.ch==='box'&&k==='guard')c*=.7;if(S.ch==='cop')c*=.85;if(S.ch==='eng'&&(k==='car'||k==='sto'))c*=.8;if(S.ch==='frm'&&k==='farm')c*=.6;return Math.round(c)};
+G.bizCost=(k,lv)=>{let c=G.BIZ[k].L[lv].c*(1-G.B().disc);if(S.ch==='box'&&k==='guard')c*=.7;if(S.ch==='les'&&(k==='salon'||k==='atelier'))c*=.6;if(S.ch==='cop')c*=.85;if(S.ch==='eng'&&(k==='car'||k==='sto'))c*=.8;if(S.ch==='frm'&&k==='farm')c*=.6;return Math.round(c)};
+G.KIDS_NO_BIZ=['club','gas','exch','bank'];
 G.bizNext=k=>{const lv=S.biz[k]||0,L=G.BIZ[k].L[lv];if(!L)return null;const why=L.y>yearOf(S.w)?`з ${L.y} року`:L.ties&&S.ties<L.ties?`потрібно ${L.ties} зв'язків`:null;return {L,lv,c:G.bizCost(k,lv),why}};
 G.buyBiz=k=>{const nx=G.bizNext(k);if(!nx)return `Максимум`;if(nx.why)return `Доступно ${nx.why}`;if(S.usd<nx.c)return `Потрібно ${G.usd(nx.c)}`;
  S.usd-=nx.c;S.biz[k]=nx.lv+1;S.heat+=5;S.mood+=5;S.repB+=nx.lv?6:4;S.st.bizUp++;if(G.nBiz()>=10)G.grant('biz10');G.log(`Нова справа: ${nx.L.n}`);G.grant('kiosk');
@@ -520,7 +595,7 @@ function rateGrowth(){const y=yearOf(S.w),x=wyOf(S.w);
 G.processWeek=(sum,away)=>{
  const y0=yearOf(S.w),wy0=wyOf(S.w),B=G.B(),IF=G.itemFx();
  if(S.abroad){
-  const ch=S.flags.talisman?0:[.2,.3,.4][S.dif]*(modId()==='customs'?2:modId()==='border'?0:1);
+  const ch=S.flags.talisman?0:(S.ch==='gal'?.5:1)*(S.city==='odesa'?.7:1)*[.2,.3,.4][S.dif]*(modId()==='customs'?2:modId()==='border'?0:1);
   if(R()<ch){
    if(R()<B.customs)sum.push(`Митник — знайомий знайомих. Кордон пройшли без втрат.`);
    else{let lost=0;for(const k in G.GOODS)if(G.GOODS[k].ab===S.abroad){const q=Math.ceil(S.inv[k]*.3);S.inv[k]-=q;lost+=q}
@@ -530,7 +605,8 @@ G.processWeek=(sum,away)=>{
  }
  // справи
  let inc=0,bf=0,bh=0;
- for(const k in S.biz){const lv=S.biz[k];if(!lv)continue;const L=G.BIZ[k].L[lv-1];bh+=L.h;if(S.closed[k])continue;inc+=rint(L.inc[0],L.inc[1]);if(L.food)bf+=L.food}
+ for(const k in S.biz){const lv=S.biz[k];if(!lv)continue;const L=G.BIZ[k].L[lv-1];bh+=L.h;if(L.edu)S.edu+=L.edu;if(S.closed[k])continue;inc+=rint(L.inc[0],L.inc[1]);if(L.food)bf+=L.food}
+ bh+=G.cityR().heat;
  if(S.flags.director){inc+=rint(400,800);bh+=5}
  if(S.flags.jv)inc+=rint(60,110);
  if(S.flags.watcher){inc+=rint(35,60);bh+=6;S.repC+=1}
@@ -539,8 +615,10 @@ G.processWeek=(sum,away)=>{
  if(S.flags.olyaWork)inc+=rint(4,8);
  if(S.flags.lodger)inc+=rint(8,14);
  if(S.flags.jv2)inc+=rint(25,45);
+ if(S.flags.holding)inc*=1.3;
  if(S.flags.boostOn)inc*=1.2;
  if(S.flags.gold>0){inc*=3;S.flags.gold--}
+ inc*=G.cityR().inc*(S.rel.sp>=70?1.05:1);
  if(S.flags.compete>0){inc*=.7;S.flags.compete--}
  if(S.manage)inc*=1.25;
  inc*=G.eff();
@@ -551,6 +629,8 @@ G.processWeek=(sum,away)=>{
  S.heat+=(S.roof?Math.round(bh*.35):bh)+IF.heat;
  if(S.roof&&(G.nBiz()||S.flags.watcher)){const f=G.roofFee();if(S.usd>=f){S.usd-=f;if(S.roof==='band'&&R()<.25)S.repC+=1;sum.push(`«Криша» забрала свої ${G.usdC(f)}.`)}
   else{S.roof=null;sum.push(`<span class="bad">Не було чим платити «криші». Тепер ви без захисту.</span>`)}}
+ if(G.rentCost()){if(payAny(G.rentCost()))sum.push(`Оренда київської квартири: ${G.usd(G.rentCost())}.`);else{S.mood-=6;sum.push(`<span class="bad">Нема чим платити за оренду — господиня свариться. Настрій −6.</span>`)}}
+ if(S.flags.baby){S.food=Math.max(0,S.food-1);S.mood+=1}
  if(S.helper){if(payAny(G.helperCost()))sum.push(`Помічник Василь отримав ${G.usd(G.helperCost())}.`);else{S.helper=false;sum.push(`<span class="bad">Не було чим платити помічникові — він пішов.</span>`)}}
  S.closed={};
  // автозакупівля
@@ -566,7 +646,11 @@ G.processWeek=(sum,away)=>{
  if(winter){if(S.fuel>=fuelNeed)S.fuel-=fuelNeed;else{S.fuel=0;const d=Math.round(9*(1-IF.cold));S.hp-=d;S.mood-=6;sum.push(`<span class="bad">Нема чим топити. Холод: здоров'я −${d}.</span>`)}}
  S.mood-=(away?4:2)+(S.dif===2?1:0)-(S.ch==='tch'?1:0);
  S.mood+=IF.mood+(S.repH>=60?1:0);S.hp+=IF.hp;
- if(S.w%2===0)S.edu-=1;S.edu+=IF.edu;if(S.ch==='tch'&&R()<.5)S.edu+=1;
+ if(S.w%2===0)S.edu-=1;S.edu+=IF.edu;
+ for(const k in S.rel){if(k!=='gr'||S.w%2===0)S.rel[k]-=1;S.rel[k]=clamp(Math.round(S.rel[k]),0,100)}
+ if(S.rel.ol>=70)S.edu+=1;if(S.rel.sa>=70&&S.w%2===0)S.edu+=1;if(S.rel.gr>=70&&S.food<40)S.food+=1;
+ if(S.rel.sp<25&&R()<.12&&!S.q.some(x=>x.id==='n_rift'))S.q.push({w:S.w+1,id:'n_rift'});
+ if(S.floan>0&&S.w-S.floanW>26)S.rel.fr-=2;if(S.ch==='tch'&&R()<.5)S.edu+=1;
  if(S.mood>90&&R()<.3)S.hp+=1;
  if(S.repC>0&&!S.flags.watcher&&S.roof!=='band'&&S.w%3===0)S.repC-=1;
  if(S.ties>50&&S.w%2===0)S.ties--;else if(S.ties>20&&S.w%4===0)S.ties--;else if(S.ties>10&&S.w%8===0)S.ties--;
@@ -585,10 +669,10 @@ G.processWeek=(sum,away)=>{
  // замовлення
  for(let i=S.orders.length-1;i>=0;i--){const o=S.orders[i];if(S.w>=o.dl){const c=G.CLIENTS[o.c];S.orders.splice(i,1);
   if(c.valera){S.heat+=15;sum.push(`<span class="bad">Ви підвели Валеру. Увага +15.</span>`)}else{S.ties=Math.max(0,S.ties-1);sum.push(`<span class="bad">Зірвали замовлення «${c.n}». Зв'язки −1.</span>`)}}}
- if(!away&&S.orders.length<3&&(R()<.3+IF.orders+B.orderCh||modId()==='wedding'))newOrder();
+ if(!away&&S.orders.length<3&&(R()<.3+IF.orders+B.orderCh+G.cityR().orders||modId()==='wedding'))newOrder();
  // спокій
  S.heat-=(S.flags.deputy?6:S.roof==='police'?5:3)+S.heat*.08;
- if(S.repC>=45&&S.heat>=90&&R()<.15&&!S.q.some(x=>x.id==='arrest'))S.q.push({w:S.w+1,id:'arrest'});
+ if(!S.kids&&S.repC>=45&&S.heat>=90&&R()<.15&&!S.q.some(x=>x.id==='arrest'))S.q.push({w:S.w+1,id:'arrest'});
  // завдання
  G.goalTick(sum);
  S.st.weeks=(S.st.weeks||0)+1;S.st.moodSum=(S.st.moodSum||0)+S.mood;if(yearOf(S.w)<1996&&S.cash/S.rate>25)S.st.idle=(S.st.idle||0)+1;
@@ -603,6 +687,7 @@ G.processWeek=(sum,away)=>{
  if(S.w<=S.endW){G.rollMod(sum);S.en=Math.max(1,G.maxEn()+S.bonusEn+(modId()==='energy'?1:modId()==='tired'?-1:0));S.bonusEn=0}
  norm();
  if(S.w>S.endW){S.over='win';return}
+ if(S.story&&S.hp<=0){S.hp=30;if(!S.q.some(x=>x.id==='hospital'))S.q.unshift({w:S.w,id:'hospital'})}else if(S.story&&S.mood<=0){S.mood=25;if(!S.q.some(x=>x.id==='familycrisis'))S.q.unshift({w:S.w,id:'familycrisis'})}else
  if(S.hp<=0){if(!S.flags.hpSaved){S.flags.hpSaved=1;S.hp=30;S.q.unshift({w:S.w,id:'hospital'})}else S.over='hp'}
  else if(S.mood<=0){if(!S.flags.moodSaved){S.flags.moodSaved=1;S.mood=25;S.q.unshift({w:S.w,id:'familycrisis'})}else S.over='mood'}
 };
@@ -740,7 +825,7 @@ G.WHEEL=[
  {id:'breath',n:`Друге дихання`,w:.8,c:'#00b8d9'},
  {id:'jack',n:`ДЖЕКПОТ ×200`,w:.5,c:'#c8231a'}
 ];
-G.spin=()=>{if(S.wheelW===S.w)return `Колесо крутять раз на тиждень`;const c=G.wheelCost();if(S.flags.freeSpin>0)S.flags.freeSpin--;else if(!payAny(c))return `Потрібно ${G.usd(c)}`;S.wheelW=S.w;S.st.spins=(S.st.spins||0)+1;
+G.spin=()=>{if(S.wheelW===S.w)return `Колесо крутять раз на тиждень`;const c=G.wheelCost();if(S.kids){}else if(S.flags.freeSpin>0)S.flags.freeSpin--;else if(!payAny(c))return `Потрібно ${G.usd(c)}`;S.wheelW=S.w;S.st.spins=(S.st.spins||0)+1;
  let pool=G.WHEEL.filter(x=>!(x.id==='tal'&&S.flags.talisman)&&!(x.id==='breath'&&(S.flags.extraEn||0)>=2)&&!(x.id==='gold'&&!G.nBiz()));
  const luck=S.flags.talisman?1.6:1;let tot=0;pool.forEach(x=>tot+=x.w*(x.id==='none'?1/luck:1));let r=R()*tot,seg=pool[0];for(const x of pool){r-=x.w*(x.id==='none'?1/luck:1);if(r<=0){seg=x;break}}
  let t;
@@ -865,6 +950,11 @@ G.ACH=[
  ['stk12',`Пів колекції`,`Зібрати 12 різних вкладишів.`,s=>Object.keys(s.stk||{}).length>=12],
  ['sprint',`Спринтер`,`Пройти спринт або виклик дня.`],
  ['daily',`Виклик прийнято`,`Завершити виклик дня.`],
+ ['w_gal',`Човничка`,`Пройти гру за Галину.`],['w_nat',`Бухгалтерка`,`Пройти гру за Наталю.`],['w_les',`Перукарка`,`Пройти гру за Лесю.`],
+ ['rel80',`Тепла родина`,`Усі стосунки на 80+.`,s=>s.rel&&Object.values(s.rel).every(v=>v>=80)],
+ ['cozy',`Затишок`,`Облаштувати дім: килим, квіти й штори.`,s=>s.decor&&s.decor.rug&&s.decor.fl&&s.decor.cur],
+ ['kyiv',`Підкорити столицю`,`Переїхати до Києва.`],['odesa',`Одеса-мама`,`Переїхати до Одеси.`],['baby',`Поповнення`,`Зустріти нового члена сім'ї.`],
+ ['story',`Історія завершена`,`Пройти гру в режимі «Історія».`],
  ['lessons',`Уроки засвоєно`,`Відкрити всі уроки 90-х.`],
  ['net20',`Нетворкер`,`20 разів попрацювати з нетворком.`,s=>s.st.net>=20],
  ['w_eng',`Інженер`,`Пройти гру за Миколу.`],['w_tch',`Вчителька`,`Пройти гру за Ірину.`],['w_box',`Боксер`,`Пройти гру за Віталія.`],
@@ -883,7 +973,7 @@ G.ending=()=>{
   if(f.director){t=`Червоний директор`;x=`Ви — господар «Червоного Молота». Завод працює, люди отримують зарплату грошима. Не шкарпетками.`}
   else if(f.deputy&&s.repC<60){t=`Депутат`;x=`Мандат міськради, кабінет із фікусом і власний водій. Тепер ви вирішуєте, кому відкривати ларьки.`}
   else if(s.repC>=80&&s.repC>s.repH){t=`Авторитет`;x=`Вас знають усі. Шанують — більшість. Бояться — решта. Спите з пістолетом під подушкою.`}
-  else if(w>=300000){t=`Олігарх`;x=`Банк, заправки, торговий центр і депутати на зарплаті. Ви не пережили 90-ті — ви їх купили.`}
+  else if(w>=500000){t=`Олігарх`;x=`Банк, заправки, торговий центр і депутати на зарплаті. Ви не пережили 90-ті — ви їх купили.`}
   else if(w>=120000){t=`Магнат`;x=`Десяток справ, своя людина в кожному кабінеті й ранкова пробіжка з охоронцем. Ви — один з тих, хто тримає місто.`}
   else if(w>=50000){t=`Новий українець`;x=`Малиновий піджак, «Мерседес» і рахунок за кордоном. Ви пройшли 90-ті на самий верх.`}
   else if(w>=15000){t=`Бізнесмен`;x=`Справи працюють, податкова «своя», діти вчаться. Ви — середній клас, якого в країні майже немає.`}
@@ -897,9 +987,14 @@ G.ending=()=>{
  fates.push(`Сашко: `+(f.coder?`програміст — робить сайти для американців.`:f.sasha==='bad'?`стоїть на обліку в міліції.`:f.sasha==='sport'?`кандидат у майстри спорту з боксу.`:s.edu>=60?`відмінник, мріє про інститут.`:`звичайний школяр.`));
  fates.push(`${c.spouse}: `+(s.mood>=70?`у домі щастя — каже, найкращі роки попереду.`:s.mood>=35?`втома, але поруч.`:`мовчання за вечерею. Дуже багато мовчання.`));
  if(s.mode!=='full'&&s.over==='win'){t=`1993-й пройдено: «${G.RANKS[s.rank][1]}»`;x=`Ви пережили рік гіперінфляції. Статок ${G.usd(w)}. ${w>=5000?'Для 1993-го це фантастика!':w>=1500?'Дуже гідно для такого року.':w>=500?'Непогано: сім\'я сита, а заначка є.':'Головне — вижили.'}`}
+ if(f.baby)fates.push(`Найменший: росте всім на радість — головний скарб 90-х.`);
+ if(s.city&&s.city!=='home')fates.push(`Місто: ${G.cityR().n} стало вашим домом.`);
+ if(s.career==='civil')fates.push(`Кар'єра: держслужба — стабільність і вплив.`);
+ if(f.olyaDesign)fates.push(`Оля мріє про власний будинок моди.`);
  const score=Math.round(w+s.repH*30+s.mood*20+s.edu*25+(f.director?5000:0)+(f.deputy?3000:0));
  const ach=[];
  if(s.over==='win'&&s.mode!=='full'){ach.push('sprint');if(s.mode==='daily')ach.push('daily')}
+ if(s.over==='win'&&s.story)ach.push('story');
  if(s.over==='win'&&s.mode==='full'){ach.push('win','w_'+s.ch);if(w>=50000)ach.push('newukr');if(s.repH>=80)ach.push('honest');if(s.mood>=80)ach.push('family');if(s.dif===2)ach.push('hardcore')}
  if(s.over==='prison')ach.push('prison');
  return {t,x,fates,score,worth:w,ach};

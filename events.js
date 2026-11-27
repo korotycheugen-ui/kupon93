@@ -359,22 +359,24 @@ G.racketChance=()=>{const s=G.get();return Math.min(.9,s.heat/130*(s.ch==='box'?
 const pickEv0=()=>{
  const s=G.get(),w=s.w,x=G.wyOf(w);
  let h=HIST[w];
- if(w===1&&s.ch==='cop')h='intro_cop';
+ if(w===1&&s.ch==='cop')h='intro_cop';if(w===1&&s.ch==='gal')h='intro_gal';if(G.HIST2&&G.HIST2[w])h=G.HIST2[w];
+ if(s.kids&&h&&G.ADULT&&G.ADULT.has(h))h=null;
  if(h==='tolik2'&&s.flags.tolik===undefined&&!s.used.merc)s.flags.tolik=2;
  if(h==='sasha1'&&s.home.pc)h=null;
  if(h&&E[h]&&(!E[h].cond||E[h].cond(s)))return h;
  s.q=s.q.filter(q=>E[q.id]&&(q.w>w||!E[q.id].cond||E[q.id].cond(s)));
+ if(s.kids&&G.ADULT)s.q=s.q.filter(q=>!G.ADULT.has(q.id));
  const qi=s.q.findIndex(q=>q.w<=w);
  if(qi>=0){const id=s.q[qi].id;s.q.splice(qi,1);return id}
- if(s.heat>=100&&!s.roof)return 'naizd';
+ if(s.heat>=100&&!s.roof&&!s.kids)return 'naizd';
  const exposed=G.nBiz()>0||s.flags.watcher;
- if(exposed&&!s.roof&&R()<G.racketChance())return 'racket';
+ if(exposed&&!s.roof&&!s.kids&&R()<G.racketChance())return 'racket';
  if(x===1&&w>1)return 'xmas';
  if(x===35&&E.sept1.cond(s))return 'sept1';
  if(x===52)return 'ny';
  if(R()<.15)return null;
  const y=G.yearOf(w),pool=[];
- let tot=0;for(const k in E){const e=E[k];if(!e.p)continue;if(e.once&&s.used[k])continue;if(e.y&&(y<e.y[0]||y>e.y[1]))continue;if(e.cond&&!e.cond(s))continue;if(s.recent.includes(k))continue;
+ let tot=0;for(const k in E){const e=E[k];if(!e.p)continue;if(e.once&&s.used[k])continue;if(e.y&&(y<e.y[0]||y>e.y[1]))continue;if(e.cond&&!e.cond(s))continue;if(s.recent.includes(k))continue;if(s.kids&&G.ADULT&&G.ADULT.has(k))continue;
   const n=s.seen[k]||0,wt=e.p*(n?1/(1+n*1.5):3);pool.push([k,wt]);tot+=wt}
  if(!pool.length)return null;let r=R()*tot;for(const [k,wt] of pool){r-=wt;if(r<=0)return k}return pool[pool.length-1][0];
 };

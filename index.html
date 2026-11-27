@@ -200,7 +200,25 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .achs div.secret{opacity:.7;border:1px dashed #f2c230}
 .ch.daily{background:linear-gradient(90deg,#3a2a10,#6b4a12)!important;border-color:#e0a800!important}
 .difs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.logo{font-size:21px}.difs{grid-template-columns:minmax(0,1fr)}.tog{margin-left:0}}
+  .home{border-radius:12px;overflow:hidden;margin-bottom:8px}.home svg{display:block;width:100%;height:auto}
+.rels{display:grid;gap:6px}.relr{display:grid;grid-template-columns:minmax(0,1fr) 70px 2.2em auto;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 8px}
+.relr small{display:block;color:var(--mute);font-size:12px;line-height:1.25}.relr .bar{margin:0;height:7px}.relr b.mono{text-align:right;font-weight:400}
+.mg{position:fixed;inset:0;z-index:30;background:rgba(8,8,12,.85);display:flex;align-items:center;justify-content:center;padding:10px}.mg[hidden]{display:none}
+.mgc{background:#1f2126;color:#eceae4;border-radius:16px;max-width:420px;width:100%;max-height:96vh;overflow:auto;padding:12px}
+.mgh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}.mgh b{font:400 18px "Russo One",sans-serif;display:block}.mgh small{color:#b8b6bd;font-size:13px}
+.mgh .btn{background:#2a2c33;color:#eceae4;border-color:#3a3c44}
+.mghud{display:flex;justify-content:space-between;font:15px "PT Mono",monospace;margin-bottom:6px;color:#f2c230}
+#mgcv{width:100%;height:auto;border-radius:12px;touch-action:none;display:block;background:#141519}
+.mghelp{font-size:13px;color:#b8b6bd;margin:6px 0 0;text-align:center}
+.mgend{text-align:center}.mgend h2{font:400 24px "Russo One",sans-serif;margin:10px 0}.mgend .ch{background:#c8231a;color:#fff;border:0;text-align:center}
+.memg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.memc{position:relative;aspect-ratio:3/4;border:0;border-radius:10px;padding:0;background:none;perspective:600px}
+.memc span{position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font:700 12px "PT Sans";backface-visibility:hidden;transition:transform .35s}
+.memc .fr{background:linear-gradient(160deg,#5b3c8c,#2a1d45);color:#f2c230;font:400 26px "Russo One"}
+.memc .bk{color:#fff;transform:rotateY(180deg)}
+.memc.up .fr{transform:rotateY(180deg)}.memc.up .bk{transform:rotateY(0)}
+@media (prefers-reduced-motion:reduce){.memc span{transition:none}}
+@media(max-width:560px){.relr{grid-template-columns:minmax(0,1fr) 50px 2em}.relr .btn{grid-column:1/-1}.grid{grid-template-columns:minmax(0,1fr)}.logo{font-size:21px}.difs{grid-template-columns:minmax(0,1fr)}.tog{margin-left:0}}
 </style>
 </head>
 <body>
@@ -232,6 +250,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 <script src="core.js"></script>
 <script src="events.js"></script>
 <script src="events2.js"></script>
+<script src="events3.js"></script>
+<script src="minigames.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
