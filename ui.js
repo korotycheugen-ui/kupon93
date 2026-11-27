@@ -92,7 +92,7 @@ function render(){
  if(!S)return;
  const w=Math.min(S.w,G.LAST),y=G.yearOf(w);
  const pct=(S.rate/S.lastRate-1)*100;
- $('#scene').innerHTML=scene()+`<div class="ticker">$1 = ${G.cmp(S.rate)} ${G.cur()}${S.w>1?`<em class="${pct<0?'dn':''}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1)}%</em>`:''}</div><div class="ticker r">Статок ${G.usdC(G.worth())}</div><div class="ticker d"><b>${y}, тиждень ${G.wyOf(w)}</b> · ${G.dateOf(w)}${S.city&&S.city!=='home'?' · '+G.cityR().n:''}</div>`;
+ $('#scene').innerHTML=scene()+`<div class="ticker">$1 = ${G.cmp(S.rate)} ${G.cur()}${S.w>1?`<em class="${pct<0?'dn':''}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1)}%</em>`:''}</div><div class="ticker r">Статок ${G.usdC(G.worth())}</div><div class="me" data-info="mood" title="Ваш персонаж: настрій сім'ї">${G.ART.portrait(S.ch,G.ART.moodOf(S))}</div><div class="ticker d"><b>${y}, тиждень ${G.wyOf(w)}</b> · ${G.dateOf(w)}${S.city&&S.city!=='home'?' · '+G.cityR().n:''}</div>`;
  $('#news').innerHTML=`<b class="tvl">УТ-1</b><span>${esc(S.news||'')}</span>`;
  $('#mod').innerHTML=S.mod?`<b>Цей тиждень: ${S.mod.t}.</b> ${S.mod.d}`:'<b>Цей тиждень:</b> без несподіванок.';
  const H=S.hints?G.hints():[];
@@ -246,7 +246,7 @@ function pFamily(){
   const have=lv?I.L.slice(0,lv).map(L=>L.n).join(' → '):'';
   return row(nx?nx.L.n:I.L[lv-1].n+' ✓',(have&&nx?`є: ${have}. `:'')+(nx?nx.L.d+(nx.why?` Доступно ${nx.why}.`:''):I.L[lv-1].d)+` <span class="lv">${lv}/${I.L.length}</span>`,nx?btn(`data-item="${k}"`,G.usdC(nx.L.c),'pri',!!nx.why||!G.canAny(nx.L.c)):'')}).join('')).join('');
  const sumFx=[fx.mood&&`настрій +${fx.mood}`,fx.hp&&`здоров'я +${fx.hp}`,fx.edu&&`освіта +${fx.edu}`,fx.en&&`сили +${fx.en}`,fx.heat&&`увага ${fx.heat}`].filter(Boolean).join(', ');
- const rel=`<div class="rels">${Object.keys(S.rel).map(k=>`<div class="relr"><div><b>${G.relName(k)}</b><small>${G.relFx(k)}</small></div><div class="bar${S.rel[k]<35?' bad':''}"><i style="width:${S.rel[k]}%"></i></div><b class="mono">${S.rel[k]}</b>${btn(`data-talk="${k}"`,'Провести час','',S.en<1||(S.talkW&&S.talkW[k]===S.w))}</div>`).join('')}</div>`;
+ const rel=`<div class="rels">${Object.keys(S.rel).map(k=>`<div class="relr"><i class="av sm">${G.ART.portrait(k==='sp'?(G.CHARS[S.ch].g==='f'?'spM':'spF'):k==='fr'?(G.CHARS[S.ch].g==='f'?'frF':'frM'):k,S.rel[k]>=60?1:S.rel[k]>=30?0:-1)}</i><div><b>${G.relName(k)}</b><small>${G.relFx(k)}</small></div><div class="bar${S.rel[k]<35?' bad':''}"><i style="width:${S.rel[k]}%"></i></div><b class="mono">${S.rel[k]}</b>${btn(`data-talk="${k}"`,'Провести час','',S.en<1||(S.talkW&&S.talkW[k]===S.w))}</div>`).join('')}</div>`;
  const dec=Object.keys(G.DECOR).map(k=>`<div class="chips"><span>${{wall:'Шпалери',cur:'Вікно',rug:'Килим',fl:'Квіти'}[k]}:</span>${G.DECOR[k].map((n,i)=>`<button class="chip ${S.decor[k]===i?'on':''}" data-decor="${k},${i}">${n}</button>`).join('')}</div>`).join('');
  return sec(`Ваша оселя${S.city&&S.city!=='home'?' · '+G.cityR().n:''}`,`Квартира змінюється з кожною покупкою. Облаштуйте її на свій смак — раз на тиждень це піднімає настрій.${S.look!=null?` Ваш стиль: ${G.LOOKS[S.look].n.toLowerCase()}.`:''}`,`<div class="home">${homeSVG()}</div>`+dec)+sec(`Сім'я`,c.perk,fam)+sec('Стосунки','Кожен у сім\'ї пам\'ятає ваші рішення. Час разом (1 сила) зміцнює стосунки, а високі стосунки дають реальні бонуси.',rel)+sec('Що дають ваші показники','Кожен показник реально змінює гру — прокачуйте те, що потрібно вашій стратегії.',bon)+sec('Ризики','Жоден показник сам не закінчує гру. Програти можна лише так: двічі довести здоров\'я або настрій сім\'ї до нуля, або сісти після другого обшуку.',`<div class="bon">${G.risks().map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join('')}</div>`)+
   sec('Сили',`Зараз максимум ${G.maxEn()} на тиждень. Більше сил дають: пральна машина, посудомийка, мобільний, авто, помічник, високий настрій і статус «Ларьочник», «Бізнесмен», «Магнат».`,help)+
@@ -274,10 +274,10 @@ function renderModal(){
  if(m.stage==='year')return openModal(yearHtml());
  const sum=m.sum&&m.sum.length?`<div class="sum">${m.sum.map(x=>`<div>${x}</div>`).join('')}</div>`:'';
  const modl=S.mod?`<div class="modl"><b>${S.mod.t}:</b> ${S.mod.d}</div>`:'';
- if(m.res!=null){const e=m.ev&&G.E[m.ev];return openModal(`${head}<h2>${e?e.t:'Новий тиждень'}</h2><p class="res">${m.res}</p>${m.dl||''}<button class="ch go" data-close>До справ →</button>`)}
- if(!m.ev)return openModal(`${head}<h2>Звичайний тиждень</h2>${sum}${modl}<p class="txt">${pickQuiet()}</p>${factBox()}<button class="ch go" data-close>До справ →</button>`);
+ if(m.res!=null){const e=m.ev&&G.E[m.ev];return openModal(`${m.ev?G.ART.evArt(m.ev,S):''}${head}<h2>${e?e.t:'Новий тиждень'}</h2><p class="res">${m.res}</p>${m.dl||''}<button class="ch go" data-close>До справ →</button>`)}
+ if(!m.ev)return openModal(`<div class="evart">${G.ART.scene(G.season(S.w)==='winter'?'winter':'street')}</div>${head}<h2>Звичайний тиждень</h2>${sum}${modl}<p class="txt">${pickQuiet()}</p>${factBox()}<button class="ch go" data-close>До справ →</button>`);
  const e=G.E[m.ev],x=typeof e.x==='function'?e.x(S):e.x;
- openModal(`${head}<h2>${e.t}</h2>${sum}${modl}<p class="txt">${x}</p>${e.ch.map((o,i)=>{const why=o.req&&o.req(S);const sub0=typeof o.s==='function'?o.s(S):o.s,sub=meta.exact?sub0:G.vague(sub0);const t=typeof o.t==='function'?o.t(S):o.t;
+ openModal(`${G.ART.evArt(m.ev,S)}${head}<h2>${e.t}</h2>${sum}${modl}<p class="txt">${x}</p>${e.ch.map((o,i)=>{const why=o.req&&o.req(S);if(o.fb&&why)return '';const sub0=typeof o.s==='function'?o.s(S):o.s,sub=meta.exact?sub0:G.vague(sub0);const t=typeof o.t==='function'?o.t(S):o.t;
   return `<button class="ch" data-ch="${i}" ${why?'disabled':''}>${t}${sub||why?`<small>${[sub,why].filter(Boolean).join(' · ')}</small>`:''}</button>`}).join('')}${factBox()}`);
 }
 const pickQuiet=()=>{const Q=[`Нічого не сталось. У 90-ті це вже подарунок.`,`Тихий тиждень. Сусід свердлить, курс росте, життя триває.`,`Звичайний тиждень: черги, базар, «Поле чудес».`].concat(G.GRANNY);return Q[(S.w*5)%Q.length]};
@@ -332,7 +332,7 @@ function showEnd(){
  meta.runs.sort((a,b)=>b.score-a.score);meta.runs=meta.runs.slice(0,15);saveMeta();ls.del(SAVE);
  const best=meta.runs[0]&&meta.runs[0].score===en.score;
  const txt=shareText(en);
- openModal(`<div class="wk">${S.over==='win'?(S.mode==='full'?'1 січня 1999':'1 січня 1994'):G.dateOf(Math.min(S.w,G.LAST))}${S.mode==='daily'?' · Виклик дня '+dayStr():''}</div><h2>${en.t}</h2><p class="txt">${en.x}</p>
+ openModal(`${G.ART.endArt(S.over,S)}<div class="wk">${S.over==='win'?(S.mode==='full'?'1 січня 1999':'1 січня 1994'):G.dateOf(Math.min(S.w,G.LAST))}${S.mode==='daily'?' · Виклик дня '+dayStr():''}</div><h2>${en.t}</h2><p class="txt">${en.x}</p>
   <div class="sum">${en.fates.map(f=>`<div>${f}</div>`).join('')}</div>
   <h3 class="h3">Що залишилось після вас</h3><div class="sum legacy">${en.legacy.map(f=>`<div>${f}</div>`).join('')}${en.honor?'<div><b>Відзнака «Чесний хліб»</b> — +20 000 до рахунку.</div>':''}</div>
   <div class="sum"><div>Статок: <b>${G.usdC(en.worth)}</b> · статус «${G.RANKS[S.rank][1]}»</div><div>Рахунок: <b>${fmt(en.score)}</b>${best?' — <b>новий рекорд!</b>':''}</div><div>Справ: ${G.nBiz()} · зв'язків: ${S.ties} · завдань: ${S.st.goals} · поїздок: ${S.st.trips}</div><div>Ділова ${S.repB} · кримінальна ${S.repC} · порядність ${S.repH} · освіта дітей ${S.edu}</div><div>Досягнень: ${Object.keys(meta.ach).length} з ${G.ACH.length}</div></div>
@@ -395,7 +395,7 @@ function fbUrl(en){const s=S;const ab=meta.runs.length;let b=`**Що сподо�
  return `https://github.com/korotycheugen-ui/kupon93/issues/new?labels=feedback&title=${encodeURIComponent('Відгук: КУПОН \'93')}&body=${encodeURIComponent(b)}`}
 function menu(){
  unpop();S=null;const sv=ls.get(SAVE);const n=Object.keys(meta.ach).length;
- openModal(`<div class="big">КУПОН <b>'93</b></div>
+ openModal(`<div class="keyart">${G.ART.key()}</div><div class="big">КУПОН <b>'93</b></div>
   <p>Україна, 1993–1998. Гіперінфляція, рекет, піраміди, гривня, криза. Шість років, щоб вижити — і, можливо, стати олігархом.</p>
   <div class="rate0" id="r0">$1 = 650 крб</div><p style="font-size:13px">так виглядав курс купона протягом 1993 року</p>
   ${sv&&sv.v===4&&!sv.over?`<button class="ch go" data-cont>Продовжити · ${G.CHARS[sv.ch].n}, ${G.yearOf(sv.w)}${sv.mode==='daily'?' (виклик дня)':sv.mode==='sprint'?' (спринт)':''}</button>`:''}
@@ -412,7 +412,7 @@ let pickCh='eng',pickDif=1,pickMode='full',pickLook=0,pickStory=false,pickKids=f
 function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;G.tab='acts';prev={};startWeek([])}
 function charSel(){
  openModal(`<div class="wk">Нова гра</div><h2>Хто ви в 1993-му?</h2>
-  <div class="chars">${Object.keys(G.CHARS).map(k=>{const c=G.CHARS[k];return `<button class="chc ${k===pickCh?'on':''}" data-pickch="${k}"><b>${c.n}, ${c.role}${meta.won[k]?' <span class="lv">пройдено</span>':''}</b><span>${c.bio}</span><small>${c.perk}</small></button>`}).join('')}</div>
+  <div class="chars">${Object.keys(G.CHARS).map(k=>{const c=G.CHARS[k];return `<button class="chc pc ${k===pickCh?'on':''}" data-pickch="${k}"><i class="av">${G.ART.portrait(k,k===pickCh?2:1)}</i><b>${c.n}, ${c.role}${meta.won[k]?' <span class="lv">пройдено</span>':''}</b><span>${c.bio}</span><small>${c.perk}</small></button>`}).join('')}</div>
   <h3 class="h3">Складність</h3><div class="difs">${G.DIFF.map((d,i)=>`<button class="chc ${i===pickDif?'on':''}" data-dif="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('')}</div>
   <h3 class="h3">Образ</h3><div class="difs">${G.LOOKS.map((l,i)=>`<button class="chc ${i===pickLook?'on':''}" data-look="${i}"><b>${l.n}</b><small>${l.d}</small></button>`).join('')}</div>
   <h3 class="h3">Режим</h3><div class="difs two"><button class="chc ${pickStory&&!pickKids?'on':''}" data-story="1"><b>«Історія»</b><small>Без програшу: сюжет, стосунки й справи без стресу</small></button><button class="chc ${pickKids?'on':''}" data-kidsm="1"><b>Сімейний</b><small>Для дітей і підлітків: без бандитів, алкоголю й ставок; не можна програти</small></button></div>

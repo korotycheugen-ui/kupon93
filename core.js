@@ -738,10 +738,10 @@ G.GOALS=[
  {id:'cash',t:n=>`Мати ${G.usd(n)} готівкою`,abs:1,mk:()=>Math.max(80,Math.round((S.usd+G.estIncome()*3+60)/10)*10),val:()=>S.usd},
  {id:'heat',t:n=>`Знизити увагу рекету до ${n}`,lte:1,mk:()=>Math.max(5,Math.round(S.heat/2)),val:()=>S.heat,cond:()=>S.heat>=30},
  {id:'dacha',t:()=>`Двічі попрацювати на дачі`,mk:()=>2,val:()=>S.st.dacha},
- {id:'mood',t:n=>`Підняти настрій сім'ї до ${n}`,abs:1,mk:()=>Math.min(95,S.mood+15),val:()=>S.mood,cond:()=>S.mood<80}
+ {id:'mood',t:n=>`Підняти настрій сім'ї до ${n}`,abs:1,mk:()=>Math.min(95,Math.max(0,S.mood)+15),val:()=>S.mood,cond:()=>S.mood<80}
 ];
 const BONUS=[{t:`+1 сила наступного тижня`,f:()=>{S.bonusEn++}},{t:`зв'язки +2`,f:()=>{S.ties+=2}},{t:`настрій +10`,f:()=>{S.mood+=10}},{t:`ділова репутація +4`,f:()=>{S.repB+=4}},{t:`освіта дітей +5`,f:()=>{S.edu+=5}}];
-G.goalProg=g=>{const D=G.GOALS.find(x=>x.id===g.id);const v=D.val();if(D.lte)return v<=g.n?1:Math.max(0,1-(v-g.n)/Math.max(1,g.base-g.n));if(D.abs)return Math.min(1,v/g.n);return Math.min(1,Math.max(0,(v-g.base)/g.n))};
+G.goalProg=g=>{const D=G.GOALS.find(x=>x.id===g.id);const v=D.val();if(D.lte)return v<=g.n?1:Math.max(0,1-(v-g.n)/Math.max(1,g.base-g.n));if(D.abs)return Math.min(1,v/Math.max(1,g.n));return Math.min(1,Math.max(0,(v-g.base)/g.n))};
 G.goalText=g=>G.GOALS.find(x=>x.id===g.id).t(g.n);
 G.newGoals=()=>{while(S.goals.length<3){const have=S.goals.map(g=>g.id);const pool=G.GOALS.filter(d=>!have.includes(d.id)&&(!d.cond||d.cond()));const D=pick(pool);
  S.goals.push({id:D.id,n:D.mk(),base:D.val(),dl:S.w+6,rew:Math.round([15,25,40,60,80,100][yi(S.w)]+G.estIncome()*.3),b:rint(0,BONUS.length-1)})}};

@@ -23,7 +23,7 @@ G.processWeek=(sum,away)=>{const s=G.get();
  // вигорання: тиждень без відпочинку, коли всі сили витрачені
  const k=[.6,1,1.42][s.dif];
  G.TUNE=G.TUNE||{load:.25,cap:3.5,rel:4,burn:10,mood:5,hpk:.6,hpmax:9};
- if(!away&&s.w>3){const load=(1+Math.min(G.TUNE.cap,G.nBiz()*G.TUNE.load))*k,rest=s.restW===s.w?s.restN:0;s.burn=Math.min(30,Math.max(0,Math.round(((s.burn||0)+load-rest)*10)/10))}
+ if(!away&&s.w>3){const used=Math.max(0,Math.min(1,(G.maxEn()-Math.max(0,s.en))/Math.max(1,G.maxEn()))),load=used*(1+Math.min(G.TUNE.cap,G.nBiz()*G.TUNE.load))*k,rest=s.restW===s.w?s.restN:0;s.burn=Math.min(30,Math.max(0,Math.round(((s.burn||0)+load-rest)*10)/10))}
  // чим більше справ, тим менше вас удома
  const busy=Math.min(G.TUNE.bmax||3,Math.floor(G.nBiz()/G.TUNE.rel*k));if(busy>0)for(const r in s.rel)s.rel[r]-=busy;
  const BT=G.TUNE.burn;if((s.burn||0)>=BT){const d=Math.min(G.TUNE.hpmax||8,Math.round((s.burn-BT+1)*(G.TUNE.hpk||.5)));s.hp-=d;s.mood-=1;sum.push(`<span class="bad">Ви на межі виснаження: здоров'я −${d}. Відпочиньте або проведіть час із сім'єю.</span>`)}
@@ -154,3 +154,8 @@ G.vague=t=>{if(!t||typeof t!=='string')return t;
   return p}).join(', ')};
 })(typeof window!=='undefined'?window:globalThis);
 (function(){const G=(typeof window!=='undefined'?window:globalThis).G;if(G.ADULT)['d_bag','d_bag_cops','d_bag_ok','d_bag_after','d_peredel','d_vitka_bad','d_leave','d_promise'].forEach(k=>G.ADULT.add(k))})();
+/* запасний вихід: якщо жоден варіант недоступний (нема грошей), гравець не застрягає */
+(function(){const G=(typeof window!=='undefined'?window:globalThis).G;
+ for(const id in G.E){const e=G.E[id];if(!e.ch||!e.ch.length||!e.ch.every(o=>o.req))continue;
+  const fb={fb:1,t:`Розвести руками: «Грошей нема»`,s:`ділова репутація ↓`,fx:s=>{s.repB-=3;s.mood-=4;s.heat+=3;return `Ви чесно показали порожній гаманець. Вас запам'ятали — не з кращого боку.`}};
+  fb.req=s=>e.ch.some(o=>o!==fb&&!(o.req&&o.req(s)))?'—':null;e.ch.push(fb)}})();
