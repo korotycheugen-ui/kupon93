@@ -218,6 +218,61 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .memc .bk{color:#fff;transform:rotateY(180deg)}
 .memc.up .fr{transform:rotateY(180deg)}.memc.up .bk{transform:rotateY(0)}
 @media (prefers-reduced-motion:reduce){.memc span{transition:none}}
+/* ===== СТИЛЬ ЕПОХИ ===== */
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#news.tv{position:relative;display:flex;gap:10px;align-items:center;border-radius:0;background:#0d120f;color:#c9f5cf;font-family:"PT Mono",monospace;font-size:13.5px;line-height:1.35;padding:8px 12px;overflow:hidden;text-shadow:0 0 6px rgba(120,255,150,.35)}
+#news.tv::before{content:none}
+#news.tv::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.tvl{flex:none;background:#c8231a;color:#fff;font:400 11px/1 "Russo One",sans-serif;padding:4px 6px;border-radius:3px;text-shadow:none;letter-spacing:.05em;animation:onair 2.4s steps(2) infinite}
+@keyframes onair{50%{opacity:.55}}
+.hud{margin:10px 0 0}
+.gas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ga{position:relative;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--kup);border-radius:10px;padding:8px 10px 7px;cursor:pointer;min-height:92px;display:flex;flex-direction:column;gap:3px}
+.ga .gl small{display:block;font:400 12px/1 "Russo One",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ga .gl b{display:block;font:400 22px/1.15 "Russo One",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga em{font-style:normal;font-size:12.5px;line-height:1.25;color:var(--mute)}
+.ga .bar{height:6px;margin:0}
+.ga.warn{border-left-color:#e0a800}.ga.warn .bar i{background:#e0a800}
+.ga.bad{border-left-color:var(--red);background:linear-gradient(90deg,var(--redbg),var(--card) 70%)}
+.ga-money{border-left-color:#1f7a4c}
+.warn{color:#b07d00}
+@media (prefers-color-scheme:dark){.warn{color:#f2c230}}
+.bills{position:absolute;right:8px;top:9px;width:38px;height:24px}
+.bills i{position:absolute;right:calc(var(--i)*3px);top:calc(var(--i)*-2px + 10px);width:30px;height:15px;border-radius:2px;background:linear-gradient(135deg,#8f6fc8,#5b3c8c);border:1px solid rgba(255,255,255,.35);box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.bills i.usd{right:-2px;top:12px;background:linear-gradient(135deg,#7fbf8a,#2f7a45);z-index:5}
+.bills.melt i:not(.usd):last-of-type{animation:melt 1.6s ease-in forwards}
+@keyframes melt{0%{transform:none;opacity:1}40%{transform:translateY(-3px) rotate(-6deg)}100%{transform:translateY(10px) scale(.6) rotate(14deg);opacity:0;filter:grayscale(1)}}
+@media (prefers-reduced-motion:reduce){.bills.melt i{animation:none}.tvl{animation:none}}
+.hrow{display:flex;gap:7px;margin-top:7px}
+.enrow,.dream{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.enrow{flex:none}.dream{flex:1}
+.enrow small,.dream small{display:block;font:400 11px/1.2 "Russo One",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.dream b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dream .bar i{background:linear-gradient(90deg,#e0a800,#f2c230)}
+.goalline{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;margin-top:7px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left;font-size:14px;min-height:44px}
+.goalline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goalline em{font-style:normal;color:var(--mute);font-size:13px;flex:none}
+.morebtn{display:block;width:100%;margin:6px 0 0;background:none;border:1px dashed var(--line);border-radius:10px;min-height:40px;color:var(--mute);font-size:14px}
+#more{margin-top:4px}
+.gh4{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px}
+.gh4::before{content:"";display:none}
+.gh4{font:400 14px/1 "Russo One",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.gh4>:first-child{}
+.gh4{color:var(--bg);background:var(--ink);padding:6px 10px;border-radius:5px;width:max-content;max-width:100%;box-shadow:3px 3px 0 var(--red)}
+.gh4 small{color:inherit;opacity:.75;text-transform:none;letter-spacing:0}
+.act.sig{border:2px solid #e0a800;background:linear-gradient(135deg,rgba(242,194,48,.18),var(--card) 60%)}
+.act.sig b{color:#b07d00}
+@media (prefers-color-scheme:dark){.act.sig b{color:#f2c230}}
+.btn.hag{border-style:dashed}
+.pch{font-size:12px;font-weight:700;margin-left:4px}.pch.up{color:#1f7a4c}.pch.dn{color:var(--red)}
+.sec h3{letter-spacing:.02em}
+.endbar button{background:repeating-linear-gradient(135deg,var(--red) 0 22px,#b51f17 22px 44px);box-shadow:0 4px 0 #7d140e;text-transform:uppercase;letter-spacing:.04em}
+.endbar button:active{transform:translateY(3px);box-shadow:0 1px 0 #7d140e}
+.mcard{border-top:6px solid var(--red)}
+.start .mcard{border-top:0}
+a.ch{text-decoration:none;color:inherit}
+.ch.go small{color:rgba(255,255,255,.82)}
+@media(max-width:560px){.gas{grid-template-columns:repeat(2,minmax(0,1fr))}.ga .gl b{font-size:20px}.ga{min-height:86px}}
+
 @media(max-width:560px){.relr{grid-template-columns:minmax(0,1fr) 50px 2em}.relr .btn{grid-column:1/-1}.grid{grid-template-columns:minmax(0,1fr)}.logo{font-size:21px}.difs{grid-template-columns:minmax(0,1fr)}.tog{margin-left:0}}
 </style>
 </head>
@@ -227,12 +282,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
   <div class="logo"><span data-egg="logo" style="cursor:pointer">КУПОН <b>'93</b></span></div><div class="hbtn"><button class="menu ap" data-autodlg>Автопілот</button><button class="menu" data-menu>Меню</button></div>
  </header>
  <div class="scene" id="scene"></div>
- <div id="news"></div>
+ <div id="news" class="tv"></div>
  <div id="mod" class="modbar"></div>
+ <div id="hud" class="hud"></div>
  <div id="hint" class="hint" hidden></div>
+ <div id="more" hidden>
  <div class="stats" id="stats"></div>
  <div class="reps" id="reps"></div>
  <div class="goals" id="goals"></div>
+ </div>
  <div class="tabs" role="tablist" id="tabs">
   <button role="tab" data-t="acts">Дії<i></i></button>
   <button role="tab" data-t="market">Базар<i></i></button>
@@ -252,6 +310,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 <script src="events2.js"></script>
 <script src="events3.js"></script>
 <script src="events4.js"></script>
+<script src="systems.js"></script>
 <script src="minigames.js"></script>
 <script src="ui.js"></script>
 </body>

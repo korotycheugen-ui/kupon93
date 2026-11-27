@@ -947,6 +947,7 @@ G.ACH=[
  ['ufo',`Вони серед нас`,`Побачити НЛО.`,null,1],
  ['jackpot',`Найкращий прилавок`,`Отримати головний приз ярмарку.`,null,1],
  ['talisman',`Сумлінний підприємець`,`Отримати грамоту на ярмарку.`],
+ ['dream',`Мрія`,`Здійснити особисту мрію персонажа.`],
  ['cleanhands',`Чесний хліб`,`Пройти кампанію без жодного хабаря чи темної оборудки.`],
  ['legacy',`Добре ім'я`,`Допомогти 30 людям за гру.`,s=>(s.st.helped||0)>=30],
  ['church',`Громада`,`Пройти сюжетну лінію церкви до кінця.`,null,1],
@@ -1005,11 +1006,13 @@ G.ending=()=>{
  if(f.church)legacy.push(f.baptized?`Ви знайшли віру й громаду, яка стала другою сім'єю.`:`Громада з домашньої групи стала для вашої сім'ї опорою в найважчі роки.`);
  if(f.zhora)legacy.push(`Жора, якому колись усі відмовили, тепер сам допомагає іншим вибратися з біди.`);
  const honor=dirty===0&&s.repH>=70&&s.over==='win'&&s.mode==='full';
- const score=Math.round(w+s.repH*80+relAvg*40+s.edu*25+helped*300-dirty*800+(honor?20000:0)+(f.director?5000:0)+(f.deputy?3000:0));
+ const D=G.DREAMS&&G.DREAMS[s.ch],dreamOk=D&&(s.dream===1||G.dreamP()>=1);
+ if(D)legacy.unshift(dreamOk?`Мрія «${D.n}» здійснилась.`:`Мрія «${D.n}» лишилась мрією (${Math.round(G.dreamP()*100)}%).`);
+ const score=Math.round(w+s.repH*80+relAvg*40+s.edu*25+helped*300-dirty*800+(honor?20000:0)+(dreamOk?15000:0)+(f.director?5000:0)+(f.deputy?3000:0));
  const ach=[];
  if(s.over==='win'&&s.mode!=='full'){ach.push('sprint');if(s.mode==='daily')ach.push('daily')}
  if(s.over==='win'&&s.story)ach.push('story');
- if(honor)ach.push('cleanhands');
+ if(honor)ach.push('cleanhands');if(dreamOk)ach.push('dream');
  if(s.over==='win'&&s.mode==='full'){ach.push('win','w_'+s.ch);if(w>=50000)ach.push('newukr');if(s.repH>=80)ach.push('honest');if(s.mood>=80)ach.push('family');if(s.dif===2)ach.push('hardcore')}
  if(s.over==='prison')ach.push('prison');
  return {t,x,fates,score,worth:w,ach,legacy,honor,helped,dirty};

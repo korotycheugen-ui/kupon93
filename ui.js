@@ -5,12 +5,20 @@ const {fmt,R}=G.u;
 const SAVE='kupon93_v4',META='kupon93_meta';
 let S=null,prev={},qty=1,exAmt={buy:'',sell:''},hintI=0,autoRun=null,quiet=false;
 G.tab='acts';
+let AC=null;
+const sfx=type=>{if(meta.mute||quiet)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+ const tone=(f,d,st,tp,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=tp||'square';o.frequency.setValueAtTime(f,t+(st||0));g.gain.setValueAtTime(v||.035,t+(st||0));g.gain.exponentialRampToValueAtTime(.0001,t+(st||0)+d);o.connect(g);g.connect(AC.destination);o.start(t+(st||0));o.stop(t+(st||0)+d+.03)};
+ const noise=(d,v)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start(t)};
+ ({click:()=>tone(520,.04,0,'square',.018),coin:()=>{tone(988,.07,0,'square',.03);tone(1319,.16,.06,'square',.03)},
+  week:()=>{noise(.12,.025);tone(523,.11,.1,'triangle',.05);tone(659,.11,.21,'triangle',.05);tone(784,.22,.32,'triangle',.05)},
+  bad:()=>{tone(196,.22,0,'sawtooth',.03);tone(147,.32,.16,'sawtooth',.03)},good:()=>{tone(784,.09,0,'triangle',.05);tone(1047,.2,.09,'triangle',.05)},
+  fan:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.11,'triangle',.05)),tv:()=>noise(.18,.03)})[type]()}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let meta=ls.get(META)||{ach:{},runs:[],won:{}};
 const saveMeta=()=>ls.set(META,meta);
 const save=()=>{if(S&&!S.over)ls.set(SAVE,S)};
-function toast(t,cls){if(quiet)return;const e=$('#toast');e.innerHTML=t;e.className='toast on '+(cls||'');clearTimeout(toast.h);toast.h=setTimeout(()=>e.className='toast',cls?3600:2800)}
+function toast(t,cls){if(quiet)return;if(cls==='ach')sfx('fan');const e=$('#toast');e.innerHTML=t;e.className='toast on '+(cls||'');clearTimeout(toast.h);toast.h=setTimeout(()=>e.className='toast',cls?3600:2800)}
 const unlockedNow=[];
 function unlock(id){if(meta.ach[id])return;const a=G.ACH.find(x=>x[0]===id);if(!a)return;meta.ach[id]=Date.now();saveMeta();unlockedNow.push(a[1]);toast(`<b>Досягнення:</b> ${a[1]}`,'ach')}
 function checkAch(){if(!S)return;for(const a of G.ACH)if(a[3]&&!meta.ach[a[0]]&&a[3](S))unlock(a[0]);while(S.newAch.length)unlock(S.newAch.shift());
@@ -56,17 +64,42 @@ function scene(){
 
 /* ---------- ГОЛОВНИЙ ЕКРАН ---------- */
 function stat(id,label,val,sub,bar,bad){return `<div class="st" data-s="${id}" data-info="${id}"><small>${label}</small><span>${val}</span>${sub?`<em>${sub}</em>`:''}${bar!=null?`<div class="bar${bad?' bad':''}"><i style="width:${bar}%"></i></div>`:''}</div>`}
+const RELN=()=>({sp:G.CHARS[S.ch].spouse,ol:'Оля',sa:'Сашко',gr:'бабуся Ганна',fr:'друзі'});
+const gauge=(id,info,label,val,sub,bar,lvl,extra)=>`<div class="ga ga-${id} ${lvl||''}" data-info="${info}" data-s="g_${id}"><div class="gl"><small>${label}</small><b>${val}</b></div>${bar!=null?`<div class="bar${lvl==='bad'?' bad':''}"><i style="width:${Math.max(3,bar)}%"></i></div>`:''}${extra||''}<em>${sub}</em></div>`;
+function hud(pct){
+ const liq=S.usd+S.cash/S.rate,mx=G.maxEn(),cashU=S.cash/S.rate,iG=G.isGrn();
+ const bills=Math.min(6,Math.max(cashU>.5?1:0,Math.ceil(Math.log10(Math.max(1,S.cash))/1.2)));
+ const melt=!iG&&pct>0&&cashU>1;
+ const stack=`<div class="bills ${melt&&meltW!==S.w?'melt':''}" aria-hidden="true">${Array.from({length:bills},(_,i)=>`<i style="--i:${i}"></i>`).join('')}${S.usd>=1?'<i class="usd"></i>':''}</div>`;meltW=S.w;
+ const msub=melt?`${G.cmp(S.cash)} ${G.cur()} <span class="bad">тануть ${pct.toFixed(1)}%/тиж</span>`:S.bank||S.loan?`${S.bank?'у банку '+G.usdC(S.bank):''}${S.loan?' · борг '+G.usdC(S.loan):''}`:`${G.cmp(S.cash)} ${G.cur()} + ${G.usdC(S.usd)}`;
+ const rn=RELN(),worst=Object.keys(S.rel).sort((a,b)=>S.rel[a]-S.rel[b])[0],relAvg=Math.round(Object.values(S.rel).reduce((a,b)=>a+b,0)/5),famH=Math.round((S.mood+relAvg)/2);
+ const fsub=S.rel[worst]<35?`<span class="bad">${rn[worst]} віддаляється</span>`:famH>=75?`у домі тепло`:famH>=45?`втомлені, але разом`:`<span class="bad">вдома холодно</span>`;
+ const fw=Math.floor(S.food/4),bi=G.burnInfo?G.burnInfo():null;
+ const hsub=fw<1?`<span class="bad">їжа закінчилась!</span>`:G.season(S.w)==='winter'&&S.fuel<3?`<span class="bad">мало палива</span>`:bi?`<span class="${bi[1]==='bad'?'bad':'warn'}">${bi[0]}</span>`:`їжі на ${fw} тиж`;
+ const pr=S.repC>=45&&S.heat>=60,rk=Math.max(S.heat,pr?90:0);
+ const rw=rk>=75?['Критично','bad']:rk>=50?['Небезпечно','bad']:rk>=25?['Неспокійно','warn']:['Спокійно',''];
+ const rsub=pr?`<span class="bad">ризик арешту</span>`:S.roof?`криша: ${S.roof==='band'?'бригада':'міліція'}`:G.nBiz()?`без «криші»`:`ви нікому не цікаві`;
+ const D=G.DREAMS&&G.DREAMS[S.ch],dp=D?Math.round(G.dreamP()*100):0;
+ const gls=S.goals.slice().sort((a,b)=>a.dl-b.dl),g0=gls[0],gdone=S.goals.filter(g=>G.goalProg(g)>=1).length;
+ return `<div class="gas">${gauge('money','cash','Гроші',G.usdC(liq),msub,null,'',stack)}${gauge('fam','mood',"Сім'я",famH,fsub,famH,famH<35?'bad':famH<50?'warn':'')}${gauge('hp','hp',"Здоров'я",S.hp,hsub,S.hp,S.hp<35?'bad':S.hp<55?'warn':'')}${gauge('risk','heat','Ризик',rw[0],rsub,rk,rw[1])}</div>
+ <div class="hrow"><div class="enrow" data-s="en" data-info="en"><small>Сили</small><div class="en">${Array.from({length:Math.max(mx,S.en)},(_,i)=>`<i class="${i<S.en?'':'off'}"></i>`).join('')}</div></div>${D?`<div class="dream" data-info="dream"><small>Мрія</small><b>${D.n}</b><div class="bar"><i style="width:${dp}%"></i></div></div>`:''}</div>
+ ${g0?`<button class="goalline" data-more><span><b>Завдання ${gdone}/${S.goals.length}</b> · ${G.goalText(g0)}</span><em>${g0.dl-S.w<=1?'останній тиждень':'ще '+(g0.dl-S.w)+' тиж'}</em></button>`:''}
+ <button class="morebtn" data-more aria-expanded="${!!meta.more}">${meta.more?'Сховати показники ▴':'Усі показники, репутація, завдання ▾'}</button>`;
+}
+let meltW=0;
 const mini=(n,v,bad,k)=>`<div class="mini" data-info="${k}"><small>${n}</small><div class="bar${bad?' bad':''}"><i style="width:${v}%"></i></div><b>${v}</b></div>`;
 function render(){
  if(!S)return;
  const w=Math.min(S.w,G.LAST),y=G.yearOf(w);
  const pct=(S.rate/S.lastRate-1)*100;
  $('#scene').innerHTML=scene()+`<div class="ticker">$1 = ${G.cmp(S.rate)} ${G.cur()}${S.w>1?`<em class="${pct<0?'dn':''}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1)}%</em>`:''}</div><div class="ticker r">Статок ${G.usdC(G.worth())}</div><div class="ticker d"><b>${y}, тиждень ${G.wyOf(w)}</b> · ${G.dateOf(w)}${S.city&&S.city!=='home'?' · '+G.cityR().n:''}</div>`;
- $('#news').innerHTML=`<span>Новини:</span> ${esc(S.news||'')}`;
+ $('#news').innerHTML=`<b class="tvl">УТ-1</b><span>${esc(S.news||'')}</span>`;
  $('#mod').innerHTML=S.mod?`<b>Цей тиждень: ${S.mod.t}.</b> ${S.mod.d}`:'<b>Цей тиждень:</b> без несподіванок.';
  const H=S.hints?G.hints():[];
  $('#hint').hidden=!H.length;if(H.length){hintI%=H.length;$('#hint').innerHTML=`<b>Порада</b><span>${H[hintI]}</span>${H.length>1?`<button class="lnk" data-hintnext>ще ${H.length-1}</button>`:''}`}
  const winter=G.season(w)==='winter',mx=G.maxEn();
+ $('#hud').innerHTML=hud(pct);
+ $('#more').hidden=!meta.more;
  const vals={cash:S.cash,usd:S.usd,food:S.food,fuel:S.fuel,hp:S.hp,mood:S.mood,heat:S.heat,ties:S.ties};
  const tier=G.TIERS[G.tier(S.ties)][1];
  $('#stats').innerHTML=stat('cash',G.isGrn()?'Гривні':'Купони',G.cmp(S.cash),`≈ ${G.usdC(S.cash/S.rate)}`)+stat('usd','Долари',G.usdC(S.usd),S.bank||S.loan?`${S.bank?'банк '+G.usdC(S.bank):''}${S.loan?' борг '+G.usdC(S.loan):''}`:'')+
@@ -94,7 +127,7 @@ const btn=(attr,label,cls,dis)=>`<button class="btn ${cls||''}" ${attr} ${dis?'d
 const row=(nm,sub,btns)=>`<div class="row"><span class="nm">${nm}${sub?`<small>${sub}</small>`:''}</span>${btns?`<span class="bts">${btns}</span>`:''}</div>`;
 
 function actCard(a){const why=(S.en<a.c?'Немає сил':null)||(a.ok&&a.ok());const lock=a.net&&S.ties<a.net;
- return `<button class="act ${lock?'locked':''} ${a.net?'net':''}" data-act="${a.id}" ${why?'disabled':''}><b>${a.n()}</b><p>${a.d()}</p><span class="cost">${'●'.repeat(a.c)} ${a.c} сила${why?' · '+why:''}</span></button>`}
+ return `<button class="act ${lock?'locked':''} ${a.net?'net':''} ${a.sig?'sig':''}" data-act="${a.id}" ${why?'disabled':''}><b>${a.n()}</b><p>${a.d()}</p><span class="cost">${'●'.repeat(a.c)} ${a.c} сила${why?' · '+why:''}</span></button>`}
 function pActs(){
  const cc=G.coffeeCost();
  const sup=`<div class="supply"><span>Запаси</span>${btn('data-shop="food,4"',`Їжа +4 · ${G.moneyC(G.loc(G.foodUSD()*4))}`)}${btn('data-shop="fuel,2"',`Паливо +2`)}${btn('data-coffee',`Кава: +1 сила · ${G.usd(cc)}`,'',S.coffeeW===S.w)}<label class="tog"><input type="checkbox" data-auto ${S.auto?'checked':''}> Автозакупівля їжі й палива</label></div>`;
@@ -128,8 +161,9 @@ function pMarket(){
   goods=sec(S.wholesale?'Базар · оптова база −25%':'Базар — ви за прилавком',`Ціна падає з кожною проданою одиницею й відновлюється за тиждень-два. Імпорт купують лише за кордоном.`,chips+
    G.availGoods().filter(k=>!G.GOODS[k].ab||S.inv[k]).map(k=>{const g=G.GOODS[k],n=S.inv[k],qb=Math.max(0,qOf(k,1)),qs=Math.min(n,qOf(k,-1)),cb=G.loc(G.buyQuote(k,qb)),gs=G.loc(G.sellQuote(k,qs));
     const hot=S.mod&&S.mod.g===k?` <span class="tag ${S.mod.m>1?'up':'dn'}">${S.mod.m>1?'ажіотаж':'затоварення'}</span>`:'';
-    return row(`${g.n}${hot} · у вас ${n}`,`купівля ${G.moneyC(G.loc(G.buyP(k)))} · продаж ${G.moneyC(G.loc(G.sellP(k)))} за ${g.u}`,
-     (g.ab?'':btn(`data-tr="${k},1"`,`Купити ${qb} · ${G.moneyC(cb)}`,'',!qb||S.cash<cb))+(n?btn(`data-tr="${k},-1"`,`Продати ${qs} · +${G.moneyC(gs)}`,'pri',!qs):''))}).join(''));
+    const pp=S.prevPx&&S.prevPx[k],ch=pp?(S.px[k]/pp-1)*100:0,tag=Math.abs(ch)>=3?` <span class="pch ${ch>0?'up':'dn'}">${ch>0?'▲':'▼'}${Math.abs(ch).toFixed(0)}% за тиждень</span>`:'';
+    return row(`${g.n}${hot} · у вас ${n}`,`купівля ${G.moneyC(G.loc(G.buyP(k)))} · продаж ${G.moneyC(G.loc(G.sellP(k)))} за ${g.u}${tag}`,
+     (g.ab?'':btn(`data-tr="${k},1"`,`Купити ${qb} · ${G.moneyC(cb)}`,'',!qb||S.cash<cb))+(n?btn(`data-tr="${k},-1"`,`Продати ${qs} · +${G.moneyC(gs)}`,'pri',!qs)+btn(`data-hag="${k},${qs}"`,(S.hagW||{})[k]===S.w?'Покупець пішов':'Торгуватися','hag',!qs||(S.hagW||{})[k]===S.w):''))}).join(''));
  }
  const fm=G.fuelUSD();
  const shop=sec('Гастроном і склад палива',`Сім'я з'їдає 4 пайки на тиждень, взимку спалює ${Math.max(0,2-G.itemFx().fuel)} палива.`,
@@ -221,11 +255,11 @@ function pFamily(){
 function pLog(){
  const n=Object.keys(meta.ach).length;
  const ns=Object.keys(S.stk||{}).length,dup=Object.keys(S.stk||{}).reduce((a,k)=>a+S.stk[k]-1,0);
- const stk=sec(`Вкладиші «Турбо» <span class="lv">${ns}/${G.STK.length}</span>`,`Вкладиші з жуйок — від уроків з дітьми, колеса фортуни, жуйок зі Стамбула й обмінів у дворі. 8 різних — зв'язки +2, 16 — настрій +15, повна колекція — +1 сила назавжди. Дублікатів: ${dup}.`,
+ const stk=sec(`Вкладиші «Турбо» <span class="lv">${ns}/${G.STK.length}</span>`,`Вкладиші з жуйок — від уроків з дітьми, ярмарку в ДК, жуйок зі Стамбула й обмінів у дворі. 8 різних — зв'язки +2, 16 — настрій +15, повна колекція — +1 сила назавжди. Дублікатів: ${dup}.`,
   `<div class="stks">${G.STK.map((x,i)=>`<div class="${S.stk[i]?'on':''} ${x[1]<2?'rare':''}"><b>${i+1}</b><span>${S.stk[i]?x[0]:'?'}</span>${S.stk[i]>1?`<em>×${S.stk[i]}</em>`:''}</div>`).join('')}</div>`+btn('data-swap','Обміняти 3 дублікати на новий','pri',dup<3));
  const ln=G.LESSONS.filter(l=>meta.lessons&&meta.lessons[l[0]]);
  const les=sec(`Уроки 90-х для сьогодні <span class="lv">${ln.length}/${G.LESSONS.length}</span>`,`Кожна механіка гри має реальний урок. Нові уроки відкриваються, коли ви з ними стикаєтесь.`,ln.map(l=>`<details class="les"><summary>${l[1]}</summary><p><b>Тоді:</b> ${l[2]}</p><p><b>Сьогодні:</b> ${l[3]}</p></details>`).join('')||'<p>Поки жодного — грайте, і вони з\'являться.</p>');
- return les+stk+sec('Налаштування','',`<label class="tog"><input type="checkbox" data-hints ${S.hints?'checked':''}> Показувати поради</label><div class="bts">`+btn('data-help','Як грати')+btn('data-tutagain','Пройти навчання ще раз')+'</div>'+`<label class="tog"><input type="checkbox" data-breakoff ${meta.breakOff?'':'checked'}> Нагадувати про перерву кожні 45 хвилин</label>`)+sec('Досягнення',`Відкрито ${n} з ${G.ACH.length}.`,btn('data-achs','Переглянути всі'))+
+ return les+stk+sec('Налаштування','',`<label class="tog"><input type="checkbox" data-hints ${S.hints?'checked':''}> Показувати поради</label><label class="tog"><input type="checkbox" data-exact ${meta.exact?'checked':''}> Точні цифри наслідків у подіях (за замовчуванням — лише натяки ↑↓)</label><label class="tog"><input type="checkbox" data-mute ${meta.mute?'':'checked'}> Звуки</label><div class="bts">`+btn('data-help','Як грати')+btn('data-tutagain','Пройти навчання ще раз')+'</div>'+`<label class="tog"><input type="checkbox" data-breakoff ${meta.breakOff?'':'checked'}> Нагадувати про перерву кожні 45 хвилин</label>`)+sec('Досягнення',`Відкрито ${n} з ${G.ACH.length}.`,btn('data-achs','Переглянути всі'))+
   sec('Журнал','',`<div class="log">${S.log.length?S.log.map(l=>`<div><b>${G.yearOf(l.w)}·${G.wyOf(l.w)}</b>${l.t}</div>`).join(''):'Поки що порожньо.'}</div>`);
 }
 
@@ -243,7 +277,7 @@ function renderModal(){
  if(m.res!=null){const e=m.ev&&G.E[m.ev];return openModal(`${head}<h2>${e?e.t:'Новий тиждень'}</h2><p class="res">${m.res}</p>${m.dl||''}<button class="ch go" data-close>До справ →</button>`)}
  if(!m.ev)return openModal(`${head}<h2>Звичайний тиждень</h2>${sum}${modl}<p class="txt">${pickQuiet()}</p>${factBox()}<button class="ch go" data-close>До справ →</button>`);
  const e=G.E[m.ev],x=typeof e.x==='function'?e.x(S):e.x;
- openModal(`${head}<h2>${e.t}</h2>${sum}${modl}<p class="txt">${x}</p>${e.ch.map((o,i)=>{const why=o.req&&o.req(S);const sub=typeof o.s==='function'?o.s(S):o.s;const t=typeof o.t==='function'?o.t(S):o.t;
+ openModal(`${head}<h2>${e.t}</h2>${sum}${modl}<p class="txt">${x}</p>${e.ch.map((o,i)=>{const why=o.req&&o.req(S);const sub0=typeof o.s==='function'?o.s(S):o.s,sub=meta.exact?sub0:G.vague(sub0);const t=typeof o.t==='function'?o.t(S):o.t;
   return `<button class="ch" data-ch="${i}" ${why?'disabled':''}>${t}${sub||why?`<small>${[sub,why].filter(Boolean).join(' · ')}</small>`:''}</button>`}).join('')}${factBox()}`);
 }
 const pickQuiet=()=>{const Q=[`Нічого не сталось. У 90-ті це вже подарунок.`,`Тихий тиждень. Сусід свердлить, курс росте, життя триває.`,`Звичайний тиждень: черги, базар, «Поле чудес».`].concat(G.GRANNY);return Q[(S.w*5)%Q.length]};
@@ -272,7 +306,7 @@ function choose(i){
  if(e.once)S.used[m.ev]=1;
  checkAch();
  if(S.over){S.modal=null;showEnd();return}
- m.res=r;m.dl=deltas(b,snap());save();render();
+ m.res=r;m.dl=deltas(b,snap());sfx(snap().usd>=b.usd&&S.hp>=b.hp&&S.mood>=b.mood?'good':'bad');save();render();
 }
 function endWeek(){
  if(!S||S.modal||S.over||autoRun)return;
@@ -305,6 +339,7 @@ function showEnd(){
   <h3 class="h3">Ваш фінансовий профіль</h3><div class="bon">${G.profile().map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join('')}</div>
   <textarea class="share" readonly id="shareTxt">${esc(txt)}</textarea>
   <button class="ch" data-copy>Скопіювати результат, щоб поділитися</button>
+  <a class="ch fb" href="${fbUrl(en)}" target="_blank" rel="noopener">Відгук автору<small>2 хвилини — і гра стане кращою</small></a>
   <button class="ch go" data-menu>Головне меню</button>`);
  S=null;
 }
@@ -312,7 +347,7 @@ function showEnd(){
 /* ---------- АВТОПІЛОТ ---------- */
 function autoDlg(){
  const y=G.yearOf(S.w);
- openModal(`<div class="wk">Автопілот</div><h2>Прискорити гру</h2><p class="txt">Автопілот сам працює, торгує, відкриває справи, купує речі й обирає найвигідніші варіанти в подіях. Ви побачите підсумок і зможете взяти керування будь-коли.</p>
+ openModal(`<div class="wk">Автопілот</div><h2>Прискорити гру</h2><p class="txt">Автопілот сам працює, торгує, відкриває справи, купує речі й обирає найвигідніші варіанти в подіях. Він трохи дбає про відпочинок і рідних, але думає передусім про гроші: родина, втома й здоров'я — на вашій совісті. Якщо стане небезпечно або треба ухвалити важливе рішення, автопілот зупиниться й поверне керування вам.</p>
   <button class="ch go" data-autogo="4">4 тижні<small>швидко перемотати рутину</small></button>
   <button class="ch go" data-autogo="13">Квартал<small>13 тижнів</small></button>
   ${y<1998?`<button class="ch go" data-autogo="year">До кінця ${y} року</button>`:''}
@@ -324,10 +359,17 @@ function autoStart(arg){
  const v0=G.worth(),w0=S.w,ev=[];unlockedNow.length=0;quiet=true;
  autoRun={stop:false};
  openModal(`<div class="wk">Автопілот</div><h2 id="apT">Їдемо…</h2><div class="bar big"><i id="apB" style="width:0%"></i></div><p class="txt" id="apL"></p><button class="ch" data-autostop>Зупинити</button>`);
- const total=Math.max(1,target-w0);
+ const total=Math.max(1,target-w0);let why='';
+ const danger=()=>{const ra=Object.values(S.rel).reduce((a,b)=>a+b,0)/5,bi=G.burnInfo&&G.burnInfo();const L=[];
+  if(S.modal&&['d_leave','d_burnout','d_promise','arrest','familycrisis','hospital','sig_cop','d_peredel'].includes(S.modal.ev))L.push('ev:'+S.modal.ev);
+  if(S.hp<30)L.push('hp');if(S.mood<25)L.push('mood');if(ra<18)L.push('rel');if(bi&&bi[1]==='bad')L.push('burn');return L};
+ const DW={hp:`здоров'я на межі`,mood:`сім'я на межі`,rel:`рідні віддалились`,burn:`ви виснажені`};
+ const d0=new Set(danger());
  const step=()=>{
   if(!autoRun)return;
   for(let k=0;k<2&&S.w<target&&!S.over&&!autoRun.stop;k++){
+   const dn=danger().filter(x=>!d0.has(x)||x.startsWith('ev:'));if(dn.length&&(S.w>w0||dn[0].startsWith('ev:'))){why=dn[0].startsWith('ev:')?`важливе рішення — «${G.E[dn[0].slice(3)].t}». Вирішіть самі.`:DW[dn[0]]+'. Подбайте про родину чи відпочинок.';autoRun.stop=true;break}
+   {const bi=G.burnInfo&&G.burnInfo();if(bi){const n=bi[1]==='bad'?3:2;for(let i=0;i<n&&S.en>1;i++)G.doAct(i===0&&S.hp<70?'rest':i===2?'kids':'family')}const wr=Object.keys(S.rel).sort((x,y)=>S.rel[x]-S.rel[y])[0];if(S.rel[wr]<30&&S.en>2)G.talk(wr)}
    let o=[];try{o=G.autoWeek()}catch(err){console.error(err);autoRun.stop=true}
    o.forEach(t=>ev.push(`<b>${G.yearOf(S.w-1)}·${G.wyOf(S.w-1)}</b> ${t}`));
    checkAch();
@@ -338,7 +380,7 @@ function autoStart(arg){
   const t=$('#apT');if(t){t.textContent=`${G.yearOf(Math.min(S.w,G.LAST))} · тиждень ${G.wyOf(Math.min(S.w,G.LAST))} · ${G.usdC(G.worth())}`;$('#apB').style.width=p+'%';$('#apL').innerHTML=ev.slice(-3).join('<br>')}
   if(S.over){autoRun=null;quiet=false;showEnd();return}
   if(S.w>=target||autoRun.stop){autoRun=null;quiet=false;save();
-   openModal(`<div class="wk">Автопілот</div><h2>Минуло ${S.w-w0} тиж.</h2><div class="sum"><div>Статок: ${G.usdC(v0)} → <b>${G.usdC(G.worth())}</b></div><div>Статус: «${G.RANKS[S.rank][1]}» · справ: ${G.nBiz()} · зв'язків: ${S.ties}</div>${unlockedNow.length?`<div>Нові досягнення: ${unlockedNow.join(', ')}</div>`:''}</div>
+   sfx(why?'bad':'good');openModal(`<div class="wk">Автопілот</div><h2>Минуло ${S.w-w0} тиж.</h2>${why?`<p class="res"><b>Автопілот зупинився:</b> ${why}</p>`:''}<div class="sum"><div>Статок: ${G.usdC(v0)} → <b>${G.usdC(G.worth())}</b></div><div>Статус: «${G.RANKS[S.rank][1]}» · справ: ${G.nBiz()} · зв'язків: ${S.ties}</div>${unlockedNow.length?`<div>Нові досягнення: ${unlockedNow.join(', ')}</div>`:''}</div>
     <div class="log apl">${ev.slice(-40).reverse().map(x=>`<div>${x}</div>`).join('')||'<div>Спокійні тижні без пригод.</div>'}</div>
     <button class="ch go" data-autodone>Взяти керування →</button>`);return}
   setTimeout(step,16);
@@ -347,6 +389,10 @@ function autoStart(arg){
 }
 
 /* ---------- МЕНЮ ---------- */
+const VER='2026.11.27';
+function fbUrl(en){const s=S;const ab=meta.runs.length;let b=`**Що сподобалось:**\n\n**Що заплутало чи дратувало:**\n\n**Де й чому ви зупинились:**\n\n---\nВерсія ${VER} · партій зіграно: ${ab}`;
+ if(s&&en)b+=` · ${G.CHARS[s.ch].n}, ${s.mode}, складність ${s.dif} · фінал «${en.t}» · тиждень ${s.w} · рахунок ${en.score}`;
+ return `https://github.com/korotycheugen-ui/kupon93/issues/new?labels=feedback&title=${encodeURIComponent('Відгук: КУПОН \'93')}&body=${encodeURIComponent(b)}`}
 function menu(){
  unpop();S=null;const sv=ls.get(SAVE);const n=Object.keys(meta.ach).length;
  openModal(`<div class="big">КУПОН <b>'93</b></div>
@@ -357,7 +403,8 @@ function menu(){
   <button class="ch daily" data-daily>Виклик дня · ${dayStr()}<small>один рік, однаковий для всіх — порівняйте рахунок з друзями${meta.daily&&meta.daily[dayStr()]?` · ваш рекорд сьогодні: ${fmt(meta.daily[dayStr()])}`:''}</small></button>
   <div class="mrow2"><button class="ch" data-achs>Досягнення · ${n}/${G.ACH.length}</button><button class="ch" data-recs>Рекорди</button></div>
   <div class="mrow2"><button class="ch" data-help>Як грати</button><button class="ch" data-mgmenu>Міні-ігри</button></div>
-  <p class="note">Натхненно реальними подіями. Імена, фірми й сюжети вигадані.</p>`,'start');
+  <a class="ch fb" href="${fbUrl()}" target="_blank" rel="noopener">Відгук автору<small>що сподобалось, що заплутало, де ви кинули гру</small></a>
+  <p class="note">Натхненно реальними подіями. Імена, фірми й сюжети вигадані.<br>© 2026 Євгеній Коротич. Усі права захищено.</p>`,'start');
  const el=$('#r0');if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent='$1 = 650 → 32 000 крб';return}
  const t0=performance.now();(function tick(t){if(!document.getElementById('r0'))return;const k=Math.min(1,(t-t0)/3200);el.textContent=`$1 = ${fmt(650*Math.pow(50,k))} крб`;if(k<1)requestAnimationFrame(tick)})(t0);
 }
@@ -400,11 +447,11 @@ function introSlides(i){
   ${i>0?`<button class="ch" data-intro="${i-1}">← Назад</button>`:''}<button class="lnk" data-introdone>Пропустити знайомство</button>`,'start');
 }
 const TUT=[
- {sel:'#stats',h:`Ваші ресурси`,t:`<b>Купони</b> (з еквівалентом у доларах) і <b>долари</b> — ваші гроші. <b>Їжа</b>: сім'я з'їдає 4 пайки на тиждень. <b>Паливо</b>: взимку потрібно 2 на тиждень. <b>Здоров'я</b> й <b>настрій сім'ї</b> не можна доводити до нуля. Натисніть будь-яку картку — побачите пояснення.`},
- {sel:'[data-s="en"]',h:`Сили`,t:`Сили — ваш час. Кожна дія коштує 1 силу, поїздка за кордон — 3. Щотижня сили відновлюються. Більше сил дають побутова техніка, помічник, високий настрій сім'ї й статус.`},
- {sel:'#reps',h:`Статус і репутація`,t:`<b>Статус</b> росте разом зі статком і дає додаткові сили. <b>Ділова</b> репутація збільшує дохід, <b>кримінальна</b> захищає від рекету, але може привести до суду, <b>порядність</b> підтримує настрій сім'ї, <b>освіта дітей</b> визначає їхню долю.`},
- {sel:'#goals',h:`Завдання`,t:`Три цілі на 6 тижнів. За кожну — долари й бонус: силу, зв'язки, настрій. Виконані цілі замінюються новими. Це найпростіший спосіб зрозуміти, чим зайнятися.`},
- {sel:'#mod',h:`Новини й тиждень`,t:`Кожен тиждень має свою особливість: ажіотаж на товар, ярмарок, морози, рейди податківців. Читайте цей рядок — він підказує, що вигідно саме зараз.`},
+ {sel:'#hud .gas',h:`Чотири головні показники`,t:`<b>Гроші</b> — усі ваші купони й долари разом. Купони тануть щотижня, тож тримайте заощадження в доларах. <b>Сім'я</b> — настрій і стосунки з рідними. <b>Здоров'я</b> — разом з їжею й паливом. <b>Ризик</b> — наскільки ви цікаві рекету й міліції. Якщо сім'я чи здоров'я впадуть до нуля, гра закінчиться. Натисніть будь-яку картку, щоб побачити пояснення.`},
+ {sel:'[data-s="en"]',h:`Сили`,t:`Сили — ваш час. Кожна дія коштує 1 силу, поїздка за кордон — 3. Щотижня сили відновлюються. Але якщо тижнями працювати без відпочинку й без сім'ї, накопичується втома — і вона б'є по здоров'ю.`},
+ {sel:'#hud .dream',h:`Мрія вашого персонажа`,t:`У кожного героя своя мрія — і своя фірмова дія ★ у вкладці «Дії», яку можна використати раз на пів року. Здійснена мрія — окремий фінал і великий бонус до рахунку.`,skip:()=>!document.querySelector('#hud .dream')},
+ {sel:'#hud .goalline',h:`Завдання`,t:`Три цілі на 6 тижнів. За кожну — долари й бонус. Найпростіший спосіб зрозуміти, чим зайнятися. Кнопка нижче відкриває всі показники: запаси, репутацію, статус і всі завдання.`,skip:()=>!document.querySelector('#hud .goalline')},
+ {sel:'#news',h:`Новини й тиждень`,t:`Телевізор показує новини країни, а рядок під ним — особливість цього тижня: ажіотаж на товар, морози, рейди. Він підказує, що вигідно саме зараз.`},
  {sel:'#hint',h:`Поради`,t:`Жовтий рядок підказує найважливіше саме зараз: голод, зайві купони, замовлення, загроза рекету. Натисніть «ще», щоб побачити інші поради. Вимкнути їх можна в «Журналі».`,skip:()=>$('#hint').hidden},
  {sel:'#tabs',h:`Вкладки`,t:`<b>Дії</b> — що робити цього тижня. <b>Базар</b> — купити й продати товар, обміняти валюту, купити їжу. <b>Справи</b> — замовлення, бізнес, «криша». <b>Гроші</b> — міняла, банк, кредити. <b>Сім'я</b> — діти, речі для дому, пояснення показників. <b>Журнал</b> — історія й досягнення.`},
  {sel:'.supply',h:`Запаси`,t:`Тут швидко купуються їжа й паливо. Увімкнена <b>автозакупівля</b> сама докуповує їх наприкінці тижня, якщо є гроші. Залиште її ввімкненою, поки освоюєтесь.`},
@@ -451,6 +498,7 @@ const INFO={
  food:[`Їжа`,`Сім'я з'їдає 4 пайки на тиждень. Без їжі — здоров'я −14 щотижня. Купуйте в «Запасах», вирощуйте картоплю на дачі (посадка у квітні, копання з серпня), або увімкніть автозакупівлю.`],
  fuel:[`Паливо`,`Взимку (грудень–березень) потрібно 2 одиниці на тиждень, інакше холод б'є по здоров'ю. Газовий котел зменшує потребу, обігрівач пом'якшує холод. Хмиз можна збирати на дачі восени й узимку.`],
  hp:[`Здоров'я`,`Здоров'я всієї сім'ї. Падає від голоду, холоду, важкої роботи, хвороб. Нижче 40 — мінус одна сила. Якщо впаде до нуля вдруге — гра закінчиться. Піднімають: «Відлежатися», аптечка, лікар, секція плавання, море.`],
+ dream:[`Мрія`,`У кожного персонажа своя мрія — справа життя. Прогрес видно на смужці. Здійснена мрія дає окремий рядок у фіналі, досягнення й +15 000 до рахунку. Фірмова дія ★ у вкладці «Дії» допомагає наблизитися до неї.`],
  mood:[`Настрій сім'ї`,`Щотижня трохи падає сам. 80+ — сім'я підтримує вас: +1 сила. Нижче 30 — сварки: −1 сила. Якщо вдруге впаде до нуля — сім'я поїде. Піднімають: вечір з родиною, телевізор та інші речі, подарунки, свята, порядність 60+.`],
  heat:[`Увага рекету`,`Наскільки ви помітні для бандитів. Росте від справ, обміну валют, темних оборудок. Щотижня спадає сама. Від неї залежить шанс рекету, на 100 — «наїзд». «Криша» прибирає обидві загрози. Знижують: «Об'їхати точки», нетворкінг, допомога громаді.`],
  ties:[`Зв'язки`,`Головний ресурс 90-х. Дають: до +15% доходу справ, знижку на справи до 20%, менший курс у міняли, захист на митниці й від рекету, частіші зарплати й кращі замовлення. Набирайте нетворкінгом: кум → сауна (5) → ресторан (12) → полювання (25) → прийом у мера (40). Без підтримки поволі зменшуються.`],
@@ -471,6 +519,7 @@ function help(){
  ${sec2('Перші 10 тижнів: що робити',`<p>• Продайте на базарі те, що дали замість зарплати.<br>• Зайві купони одразу міняйте на долари — вони тануть.<br>• Ходіть на роботу й підробляйте, раз на тиждень — вечір з родиною.<br>• Зберіть $100–150 і з'їздіть човником у Польщу.<br>• Посидьте з кумом: зв'язки знадобляться.<br>• До весни назбирайте $250 на ларьок. У квітні посадіть картоплю на дачі.</p>`)}
  ${sec2('Що де шукати',`<p><b>Дії</b> — робота, нетворкінг, сім'я, поїздки, запаси.<br><b>Базар</b> — торгівля, міняла, гастроном.<br><b>Справи</b> — замовлення, бізнес, ризики, «криша».<br><b>Гроші</b> — міняла, піраміди, банк, ОВДП, кредит, сертифікати.<br><b>Сім'я</b> — діти, що дають показники, помічник, речі для дому.<br><b>Журнал</b> — історія, досягнення, налаштування.<br>Кнопка <b>Автопілот</b> угорі перемотує тижні.</p>`)}
  ${sec2('Що перевіряти щотижня',`<p>• Їжа на 1+ тиждень, взимку — паливо.<br>• Здоров'я й настрій вище 40.<br>• Купони не лежать мертвим вантажем (до 1996-го).<br>• Жовтий рядок порад і модифікатор тижня.<br>• Замовлення з дедлайнами (червона цифра на вкладці «Справи»).<br>• Увага рекету: якщо вище 50 — «криша» або нетворкінг.<br>• Не лишайте сил невикористаними.</p>`)}
+ ${sec2('Мрія, втома й сім\'я',`<p><b>Мрія.</b> У кожного персонажа своя мрія й фірмова дія ★ (раз на пів року). Здійснена мрія — окремий фінал і +15 000 до рахунку.<br><b>Втома.</b> Що більше справ, то більше навантаження. Якщо тижнями не відпочивати й не бути з сім'єю, втома б'є по здоров'ю.<br><b>Сім'я.</b> Нові речі не замінюють вас. Якщо стосунки охолонуть, рідні можуть піти.<br><b>Торг.</b> На базарі можна торгуватися: більше грошей або покупець піде.<br><b>Події.</b> Наслідки виборів показано натяками ↑↓, а точні цифри — вже після рішення. Увімкнути точні цифри можна в «Журналі».</p>`)}
  ${sec2('Показники',`<p>Натисніть будь-яку картку показника на головному екрані — з'явиться пояснення. Коротко: <b>зв'язки</b> дають дохід, знижки й захист; <b>ділова</b> репутація — дохід; <b>кримінальна</b> — захист від рекету, але ризик суду; <b>порядність</b> — настрій; <b>освіта</b> — доля дітей і +5% доходу; <b>настрій 80+</b> — додаткова сила.</p>`)}
  ${sec2('Гроші й торгівля',`<p>Базар: ціна падає з кожною проданою одиницею й відновлюється за тиждень-два — продавайте частинами. Імпорт (джинси, шкірянки, техніка) купується лише за кордоном за долари. Замовлення платять у 1,5–2 рази більше за ринок. Піраміди обов'язково лопаються — питання лише коли.</p>`)}
  ${sec2('Справи й ризики',`<p>Справа щотижня приносить долари й увагу рекету. Чим більше справ — тим нижча ефективність (крадуть), «Об'їхати точки» допомагає. Без «криші» рекет приходить з шансом, що залежить від уваги; на 100 уваги — «наїзд». «Криша» прибирає обидва. Кримінальна репутація 45+ і увага 90+ — ризик обшуку.</p>`)}
@@ -516,6 +565,13 @@ function homeSVG(){
  return s+`</svg>`}
 
 /* ---------- КОЛЕСО, ПАСХАЛКИ, ПЕРЕРВА ---------- */
+function hagDlg(k,q){const g=G.GOODS[k],base=G.loc(G.sellQuote(k,q)),o1=G.haggleOdds(k,.15),o2=G.haggleOdds(k,.3);
+ const word=p=>p>=.7?'майже напевно':p>=.5?'швидше так':p>=.3?'50 на 50… або гірше':'малоймовірно';
+ openModal(`<div class="wk">Базар · торг</div><h2>${g.n} × ${q}</h2><p class="txt">Перекупник крутить товар у руках: «${G.moneyC(base)} — і по руках». ${S.mod&&S.mod.g===k&&S.mod.m>1?'Сьогодні на цей товар ажіотаж — у вас сильна позиція.':'Якщо перегнете — піде до сусіда, а ціна в ряду впаде.'}</p>
+  <button class="ch go" data-tr="${k},-1">Погодитись<small>${G.moneyC(base)}</small></button>
+  <button class="ch" data-hagdo="${k},${q},0.15">«Накиньте ще 15%»<small>${G.moneyC(base*1.15)} · ${word(o1)}</small></button>
+  <button class="ch" data-hagdo="${k},${q},0.3">«Менше ніж на 30% дорожче не віддам»<small>${G.moneyC(base*1.3)} · ${word(o2)}</small></button>
+  <button class="ch" data-back>Передумати</button>`)}
 function wheelSpin(){const b=snap();const r=G.spin();if(!r||typeof r==='string')return toast(esc(r||''));
  const big=['gold','cert','breath','main'].includes(r.id);
  openModal(`<div class="wk">Ярмарок · ДК «Металург»</div><h2>${esc(G.WHEEL[r.seg].n)}</h2><p class="res ${big?'bigwin':''}">${esc(r.t)}</p>${deltas(b,snap())}<button class="ch go" data-back>Далі →</button>`);
@@ -584,12 +640,16 @@ document.addEventListener('click',e=>{
  if(d.breakok!=null){lastBreak=Date.now();return unpop()}
  if(d.breaknever!=null){meta.breakOff=1;saveMeta();return unpop()}
  if(d.qty){qty=d.qty==='max'?'max':+d.qty;return render()}
+ if(d.more!=null){meta.more=meta.more?0:1;saveMeta();render();if(meta.more)$('#more').scrollIntoView({block:'start',behavior:'smooth'});return}
+ if(d.hag){const[k,q]=d.hag.split(',');return hagDlg(k,+q)}
+ if(d.act||d.tr||d.buy||d.item||d.shop)sfx(d.tr&&d.tr.endsWith('-1')?'coin':'click');
  const before=snap();
+ if(d.hagdo){const[k,q,a]=d.hagdo.split(',');const r=G.haggle(k,+q,+a);sfx(r&&r.fail?'bad':'coin');closeModal();return res(r&&r.fail?r.t:r,before)}
  if(d.act)return res(G.doAct(d.act),before);
  if(d.coffee!=null)return res(G.coffee(),before);
  if(d.helper!=null)return res(G.setHelper(d.helper==='1'),before);
  if(d.trip){const r=G.doTrip(d.trip);if(r)return toast(r);return after()}
- if(d.tr){const[k,dir]=d.tr.split(',');const q=qOf(k,+dir);if(!q)return toast('Нічого купувати чи продавати');return res(G.trade(k,+dir,q),before)}
+ if(d.tr){if(!$('#modal').hidden&&!S.modal)closeModal();const[k,dir]=d.tr.split(',');const q=qOf(k,+dir);if(!q)return toast('Нічого купувати чи продавати');return res(G.trade(k,+dir,q),before)}
  if(d.ex){const[dir,u]=d.ex.split(',');return res(G.exch(+dir,u==='all'?'all':+u),before)}
  if(d.exq){const[k,v]=d.exq.split(',');exAmt[k]=v;const inp=document.querySelector(`[data-exin="${k}"]`);if(inp)inp.value=v;return updExPrev(k)}
  if(d.exgo){const v=parseFloat(exAmt[d.exgo])||0;if(v<=0)return toast('Введіть суму в доларах');const r=G.exch(d.exgo==='buy'?1:-1,v);if(r&&r.t)exAmt[d.exgo]='';return res(r,before)}
@@ -606,8 +666,8 @@ document.addEventListener('click',e=>{
  if(d.roof)return res(G.setRoof(d.roof==='none'?null:d.roof),before);
 });
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.exin;if(k){exAmt[k]=e.target.value;updExPrev(k)}});
-document.addEventListener('change',e=>{if(e.target.matches('[data-breakoff]')){meta.breakOff=e.target.checked?0:1;saveMeta()}if(e.target.matches('[data-auto]')&&S){S.auto=e.target.checked;save()}if(e.target.matches('[data-hints]')&&S){S.hints=e.target.checked;save();render()}});
-$('#endBtn').addEventListener('click',endWeek);
+document.addEventListener('change',e=>{if(e.target.matches('[data-breakoff]')){meta.breakOff=e.target.checked?0:1;saveMeta()}if(e.target.matches('[data-auto]')&&S){S.auto=e.target.checked;save()}if(e.target.matches('[data-hints]')&&S){S.hints=e.target.checked;save();render()}if(e.target.matches('[data-exact]')){meta.exact=e.target.checked?1:0;saveMeta()}if(e.target.matches('[data-mute]')){meta.mute=e.target.checked?0:1;saveMeta();sfx('good')}});
+$('#endBtn').addEventListener('click',()=>{sfx('week');endWeek()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.body&&S&&!S.modal)endWeek()});
 menu();
 }
