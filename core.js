@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const G=root.G=root.G||{};
-const R=Math.random,rint=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const R=()=>G.rng(),rint=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>Math.round(n).toLocaleString('uk-UA');
 G.u={R,rint,pick,clamp,fmt};
 
@@ -212,7 +212,8 @@ G.CLIENTS=[
 /* ---------- СТАН ---------- */
 let S=null;
 G.get=()=>S;G.set=s=>{S=s};
-G.fresh=(ch,dif)=>{
+G.rng=()=>{if(S&&S.seeded){let t=S.rngState=(S.rngState+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}return Math.random()};
+G.fresh=(ch,dif,mode,seed)=>{
  const c=G.CHARS[ch],st=c.st;
  const s={v:4,ch,dif,w:1,cash:st.cash,usd:st.usd+(dif===0?30:0),food:st.food+(dif===0?6:0),fuel:st.fuel,hp:st.hp,mood:st.mood,heat:st.heat,ties:st.ties,
   repB:st.repB,repC:st.repC,repH:st.repH,edu:40,en:3,rate:650,lastRate:650,
@@ -223,6 +224,7 @@ G.fresh=(ch,dif)=>{
   goals:[],netW:{},mod:null,seen:{},recent:[],rank:0,helper:false,coffeeW:0,bonusEn:0,hints:true,
   modal:null,over:null,lastEv:null,newAch:[],newMsg:[],yearSum:null,news:''};
  for(const k in G.GOODS){s.inv[k]=0;s.px[k]=G.GOODS[k].p}
+ s.mode=mode||'full';s.endW=s.mode==='full'?LAST:52;if(seed){s.seeded=1;s.rngState=seed|0;s.seed=seed}s.stk={};
  S=s;indexSalary();G.newGoals();S.en=G.maxEn();
  return s;
 };
@@ -277,7 +279,7 @@ G.giveItem=(k,lv)=>{while((S.items[k]||0)<lv)applyItem(k,S.items[k]||0)};
 G.RANKS=[[0,`Злидар`],[150,`Виживальник`],[500,`Човник`],[1500,`Ларьочник`],[5000,`Комерсант`],[15000,`Бізнесмен`],[45000,`Новий українець`],[120000,`Магнат`],[300000,`Олігарх`]];
 G.rankOf=v=>{let i=0;G.RANKS.forEach((r,j)=>{if(v>=r[0])i=j});return i};
 G.rankEn=()=>(S.rank>=3?1:0)+(S.rank>=5?1:0)+(S.rank>=7?1:0);
-G.maxEn=()=>{let e=3+G.itemFx().en+(S.helper?1:0)+G.rankEn();if(S.mood>=80)e++;if(S.mood<30)e--;if(S.hp<40)e--;return clamp(e,2,7)};
+G.maxEn=()=>{let e=3+G.itemFx().en+(S.helper?1:0)+G.rankEn()+(S.flags.extraEn||0)+(S.flags.turbo?1:0);if(S.mood>=80)e++;if(S.mood<30)e--;if(S.hp<40)e--;return clamp(e,2,7)};
 G.helperCost=()=>[5,6,8,10,12,14][yi(S.w)];
 G.coffeeCost=()=>Math.round([1.5,2,2.5,3,3,3.5][yi(S.w)]*10)/10;
 G.coffee=()=>{if(S.coffeeW===S.w)return `Друга кава не допоможе — серце не залізне`;if(!payAny(G.coffeeCost()))return `Не вистачає грошей`;S.coffeeW=S.w;S.en++;S.hp-=1;return {t:`Кава «Пеле» з цикорієм. +1 сила цього тижня.`}};
@@ -371,6 +373,7 @@ G.ACTS=[
   fx:()=>{S.st.dacha++;const g=garden(),x=wyOf(S.w),m=(S.ch==='frm'?1.6:1)*(1+G.itemFx().harvest);
    if(x>=14&&x<=21&&!g.planted){payAny(4);g.planted=true;return `Посадили 6 соток картоплі. Спина болить, але це інвестиція.`}
    if(g.planted&&!g.done&&x>=22&&x<=32){g.care=Math.min(4,g.care+1);S.hp+=2;return `Пропололи. Колорадський жук переможений (поки що). Догляд ${g.care}/4.`}
+   if(!S.flags.treasure&&R()<.015){S.flags.treasure=1;const u=rint(300,1500);S.usd+=u;G.grant('treasure');return `Лопата дзенькнула об щось металеве. Глечик із царськими червінцями! Нумізмат з Ужгорода дав ${G.usd(u)}. Про скарб — нікому.`}
    if(g.planted&&!g.done&&x>=33&&x<=43){const q=Math.round((14+g.care*7+rint(0,6))*m);S.food+=q;g.done=true;S.mood+=8;S.st.maxHarvest=Math.max(S.st.maxHarvest,q);return `Накопали ${q} пайків картоплі! Погріб повний — зима не страшна.`}
    if(season(S.w)==='winter'||season(S.w)==='autumn'){S.fuel+=Math.round(2*m);return `Принесли ${Math.round(2*m)} мішки хмизу.`}
    S.food+=Math.round(2*m);return `Назбирали щавлю й грибів. Їжа +${Math.round(2*m)}.`}},
@@ -430,7 +433,7 @@ G.ACTS=[
    return `Ваш внесок на дитячий будинок оголосили зі сцени. Мер потиснув руку, а області потрібен постачальник: держзамовлення принесло ${G.usd(big)}.`}},
  {id:'kids',c:1,n:()=>`Уроки з дітьми`,
   d:()=>`Оля й Сашко за підручниками. Освіта дітей +5, настрій +3. Без занять освіта потроху падає.`,
-  fx:()=>{S.edu+=5;S.mood+=3;S.st.kids++;return pick([`Розібрали з Олею англійські часи. Сашко нарешті зрозумів дроби.`,`Читали вголос «Кобзаря». Сашко заснув на другій сторінці, але слухав.`,`Вирішили задачі з фізики. Оля сказала: «Ти найкращий репетитор».`])}},
+  fx:()=>{S.edu+=5;S.mood+=3;S.st.kids++;if(R()<.2){const st=G.giveSticker();return `Сашко після уроків похвалився новим вкладишем: «${G.STK[st][0]}»! Освіта дітей +5.`}return pick([`Розібрали з Олею англійські часи. Сашко нарешті зрозумів дроби.`,`Читали вголос «Кобзаря». Сашко заснув на другій сторінці, але слухав.`,`Вирішили задачі з фізики. Оля сказала: «Ти найкращий репетитор».`])}},
  {id:'family',c:1,n:()=>`Вечір з родиною`,
   d:()=>`Чай, лото, «Поле чудес». Настрій +12, здоров'я +3.`,
   fx:()=>{S.mood+=12;S.hp+=3;S.st.family++;return pick([`Діти сміялися, ${CH().spouse} вперше за місяць не рахує гроші.`,`Грали в лото на сірники. Бабуся Ганна виграла все.`,`Дивились «Санта-Барбару» всією сім'єю. Сварились, хто кого любить.`])}},
@@ -478,8 +481,8 @@ G.buyBiz=k=>{const nx=G.bizNext(k);if(!nx)return `Максимум`;if(nx.why)re
  if(G.nBiz()>=5)G.grant('empire');if(!G.BIZ[k].L[nx.lv+1]&&G.BIZ[k].L.length>1)G.grant('top');norm();return {t:`Тепер у вас: ${nx.L.n}!`}};
 G.sellBiz=k=>{const lv=S.biz[k];if(!lv)return;const L=G.BIZ[k].L[lv-1];const v=Math.round(L.c*.55);S.usd+=v;S.biz[k]=lv-1;G.log(`Продали: ${L.n}`);return {t:`Продано за ${G.usd(v)}`}};
 G.pyrOp=(k,op)=>{const p=S.pyr[k];if(!p||p.dead)return;
- if(op==='in'){const a=Math.round(S.cash/2);if(a<1)return `Немає ${G.cur()}`;S.cash-=a;p.amt+=a;p.paid+=a/S.rate}
- if(op==='all'){const a=S.cash;if(a<1)return `Немає ${G.cur()}`;S.cash=0;p.amt+=a;p.paid+=a/S.rate}
+ if(op==='in'){const a=Math.round(S.cash/2);if(a<1)return `Немає ${G.cur()}`;S.cash-=a;p.amt+=a;p.paid+=a/S.rate;S.st.pyrIn=1}
+ if(op==='all'){const a=S.cash;if(a<1)return `Немає ${G.cur()}`;S.cash=0;p.amt+=a;p.paid+=a/S.rate;S.st.pyrIn=1}
  if(op==='out'){if(!p.amt)return;const a=Math.round(p.amt*.95);S.cash+=a;if(a/S.rate>p.paid*1.05)G.grant('pyrEscape');p.amt=0;p.paid=0;norm();return {t:`Забрали ${G.money(a)} (мінус 5% «за обслуговування»)`}}
  norm();return {t:`Вклад: ${G.money(p.amt)}`}};
 G.bankOp=(op,u)=>{if(op==='in'){u=u==='all'?S.usd:Math.min(u,S.usd);if(u<=0)return `Нема доларів`;S.usd-=u;S.bank+=u}else{u=u==='all'?S.bank:Math.min(u,S.bank);if(u<=0)return;S.bank-=u;S.usd+=u}norm();return {t:`На рахунку ${G.usd(S.bank)}`}};
@@ -517,7 +520,7 @@ function rateGrowth(){const y=yearOf(S.w),x=wyOf(S.w);
 G.processWeek=(sum,away)=>{
  const y0=yearOf(S.w),wy0=wyOf(S.w),B=G.B(),IF=G.itemFx();
  if(S.abroad){
-  const ch=[.2,.3,.4][S.dif]*(modId()==='customs'?2:modId()==='border'?0:1);
+  const ch=S.flags.talisman?0:[.2,.3,.4][S.dif]*(modId()==='customs'?2:modId()==='border'?0:1);
   if(R()<ch){
    if(R()<B.customs)sum.push(`Митник — знайомий знайомих. Кордон пройшли без втрат.`);
    else{let lost=0;for(const k in G.GOODS)if(G.GOODS[k].ab===S.abroad){const q=Math.ceil(S.inv[k]*.3);S.inv[k]-=q;lost+=q}
@@ -537,6 +540,7 @@ G.processWeek=(sum,away)=>{
  if(S.flags.lodger)inc+=rint(8,14);
  if(S.flags.jv2)inc+=rint(25,45);
  if(S.flags.boostOn)inc*=1.2;
+ if(S.flags.gold>0){inc*=3;S.flags.gold--}
  if(S.flags.compete>0){inc*=.7;S.flags.compete--}
  if(S.manage)inc*=1.25;
  inc*=G.eff();
@@ -587,17 +591,18 @@ G.processWeek=(sum,away)=>{
  if(S.repC>=45&&S.heat>=90&&R()<.15&&!S.q.some(x=>x.id==='arrest'))S.q.push({w:S.w+1,id:'arrest'});
  // завдання
  G.goalTick(sum);
+ S.st.weeks=(S.st.weeks||0)+1;S.st.moodSum=(S.st.moodSum||0)+S.mood;if(yearOf(S.w)<1996&&S.cash/S.rate>25)S.st.idle=(S.st.idle||0)+1;
  // наступний тиждень
  S.hist.push({w:S.w,r:S.lastRate,v:Math.round(G.worth())});
  S.w++;S.bazaar=false;S.wholesale=false;S.manage=false;
  if(S.w===REFORM){S.cash=Math.round(S.cash/1000)/100;S.rate=Math.round(S.rate/100)/1000;S.lastRate=S.lastRate/100000;S.salary=Math.round(S.salary/1000)/100;S.ovdp=0;
   for(const k in S.pyr)S.pyr[k].amt=Math.round(S.pyr[k].amt/1000)/100;sum.push(`Купони обміняли на гривні: 100 000 крб = 1 грн.`)}
- if(wyOf(S.w)===1&&S.w>1&&S.w<=LAST){S.yearSum={y:y0,hist:S.hist.filter(h=>yearOf(h.w)===y0)}}
+ if(wyOf(S.w)===1&&S.w>1&&S.w<=S.endW){S.yearSum={y:y0,hist:S.hist.filter(h=>yearOf(h.w)===y0)}}
  norm();
  const rk=G.rankOf(G.worth());if(rk>S.rank){S.rank=rk;const bonus=rk===3||rk===5||rk===7;S.newMsg.push(`Новий статус: «${G.RANKS[rk][1]}»!${bonus?' Тепер у вас +1 сила щотижня.':''}`);if(rk===8)G.grant('oligarch')}
- if(S.w<=LAST){G.rollMod(sum);S.en=Math.max(1,G.maxEn()+S.bonusEn+(modId()==='energy'?1:modId()==='tired'?-1:0));S.bonusEn=0}
+ if(S.w<=S.endW){G.rollMod(sum);S.en=Math.max(1,G.maxEn()+S.bonusEn+(modId()==='energy'?1:modId()==='tired'?-1:0));S.bonusEn=0}
  norm();
- if(S.w>LAST){S.over='win';return}
+ if(S.w>S.endW){S.over='win';return}
  if(S.hp<=0){if(!S.flags.hpSaved){S.flags.hpSaved=1;S.hp=30;S.q.unshift({w:S.w,id:'hospital'})}else S.over='hp'}
  else if(S.mood<=0){if(!S.flags.moodSaved){S.flags.moodSaved=1;S.mood=25;S.q.unshift({w:S.w,id:'familycrisis'})}else S.over='mood'}
 };
@@ -719,6 +724,85 @@ G.autoWeek=()=>{const out=[];
 
 G.prepWeek=sum=>{const y=yearOf(Math.min(S.w,LAST)),N=G.NEWS[y];S.news=N[(S.w*7+3)%N.length];const ev=G.pickEvent();S.lastEv=ev;
  S.fact=(S.w*13+S.ch.length*7)%G.FACTS.length;S.modal={ev,sum:sum||[],res:null,stage:S.yearSum?'year':'ev'}};
+/* ---------- КОЛЕСО ФОРТУНИ ---------- */
+G.wheelCost=()=>[3,4,5,7,9,10][yi(S.w)];
+G.WHEEL=[
+ {id:'none',n:`Порожньо`,w:28,c:'#3a3c44'},
+ {id:'x2',n:`×2 ставки`,w:20,c:'#5b3c8c'},
+ {id:'stk',n:`Вкладиш`,w:12,c:'#2f6f9a'},
+ {id:'x5',n:`×5 ставки`,w:9,c:'#7a4fc0'},
+ {id:'goods',n:`Мішок товару`,w:9,c:'#8a6a2a'},
+ {id:'en',n:`+1 сила`,w:7,c:'#1f7a4c'},
+ {id:'ties',n:`Зв'язки +3`,w:6,c:'#b8860b'},
+ {id:'mood',n:`Настрій +15`,w:5,c:'#c2457a'},
+ {id:'gold',n:`Золотий тиждень`,w:2.5,c:'#e0a800'},
+ {id:'tal',n:`Талісман удачі`,w:1.2,c:'#13a38c'},
+ {id:'breath',n:`Друге дихання`,w:.8,c:'#00b8d9'},
+ {id:'jack',n:`ДЖЕКПОТ ×200`,w:.5,c:'#c8231a'}
+];
+G.spin=()=>{if(S.wheelW===S.w)return `Колесо крутять раз на тиждень`;const c=G.wheelCost();if(S.flags.freeSpin>0)S.flags.freeSpin--;else if(!payAny(c))return `Потрібно ${G.usd(c)}`;S.wheelW=S.w;S.st.spins=(S.st.spins||0)+1;
+ let pool=G.WHEEL.filter(x=>!(x.id==='tal'&&S.flags.talisman)&&!(x.id==='breath'&&(S.flags.extraEn||0)>=2)&&!(x.id==='gold'&&!G.nBiz()));
+ const luck=S.flags.talisman?1.6:1;let tot=0;pool.forEach(x=>tot+=x.w*(x.id==='none'?1/luck:1));let r=R()*tot,seg=pool[0];for(const x of pool){r-=x.w*(x.id==='none'?1/luck:1);if(r<=0){seg=x;break}}
+ let t;
+ switch(seg.id){
+  case 'none':t=`Стрілка зупинилась на порожньому секторі. Ведучий співчутливо киває.`;break;
+  case 'x2':S.usd+=c*2;t=`Виграли ${G.usd(c*2)}.`;break;
+  case 'x5':S.usd+=c*5;t=`Виграли ${G.usd(c*5)}!`;break;
+  case 'stk':{const st=G.giveSticker();t=`Вкладиш «Турбо»: ${G.STK[st][0]}!`;break}
+  case 'goods':{const g=pick(G.availGoods());const q=Math.max(1,Math.round(c*8/G.GOODS[g].p));S.inv[g]+=q;t=`Мішок товару: ${G.GOODS[g].n} × ${q}. Продайте на базарі!`;break}
+  case 'en':S.en++;t=`+1 сила цього тижня.`;break;
+  case 'ties':S.ties+=3;t=`За сусіднім столиком — заступник мера. Зв'язки +3.`;break;
+  case 'mood':S.mood+=15;t=`Головний приз дітям — велика м'яка іграшка. Настрій +15.`;break;
+  case 'gold':S.flags.gold=(S.flags.gold||0)+3;t=`ЗОЛОТИЙ ТИЖДЕНЬ! Три тижні ваші справи приносять утричі більше.`;break;
+  case 'tal':S.flags.talisman=1;G.grant('talisman');t=`ТАЛІСМАН УДАЧІ! Стара циганська підкова… ні, просто підкова з дідового сараю. Митниця більше ніколи не конфіскує товар, а колесо щедріше.`;break;
+  case 'breath':S.flags.extraEn=(S.flags.extraEn||0)+1;S.en++;t=`ДРУГЕ ДИХАННЯ! +1 сила щотижня — назавжди.`;break;
+  case 'jack':S.usd+=c*200;S.mood+=20;G.grant('jackpot');t=`ДЖЕКПОТ!!! ${G.usd(c*200)}! Зал аплодує, ведучий плаче, бабуся Ганна хреститься.`;break;
+ }
+ norm();G.log(`Колесо фортуни: ${seg.n}. ${t}`);return {t,seg:G.WHEEL.indexOf(seg),id:seg.id}};
+
+/* ---------- ВКЛАДИШІ «ТУРБО» ---------- */
+G.STK=[[`Ferrari Testarossa`,5],[`Lamborghini Countach`,4],[`Porsche 911 Turbo`,5],[`BMW M3`,6],[`Mercedes 190E`,6],[`Audi Quattro`,6],[`Toyota Supra`,6],[`Nissan 300ZX`,6],
+ [`Ford Mustang`,6],[`Chevrolet Corvette`,5],[`Dodge Viper`,4],[`Jaguar XJ220`,3],[`Lotus Esprit`,5],[`Aston Martin Virage`,4],[`Mazda RX-7`,6],[`Honda NSX`,5],
+ [`Mitsubishi 3000GT`,6],[`Volvo 850`,6],[`Saab 900 Turbo`,6],[`BMW 850i`,5],[`Bugatti EB110`,2],[`McLaren F1`,1.5],[`ЗАЗ «Таврія»`,1.5],[`«Запорожець» 968`,1]];
+G.giveSticker=()=>{let tot=0;G.STK.forEach(x=>tot+=x[1]);let r=R()*tot,i=0;for(;i<G.STK.length;i++){r-=G.STK[i][1];if(r<=0)break}i=Math.min(i,G.STK.length-1);
+ S.stk[i]=(S.stk[i]||0)+1;G.stkCheck();return i};
+G.stkCheck=()=>{const n=Object.keys(S.stk).length;
+ if(n>=8&&!S.flags.stk8){S.flags.stk8=1;S.ties+=2;S.newMsg.push(`8 різних вкладишів! Двір заздрить: зв'язки +2.`)}
+ if(n>=16&&!S.flags.stk16){S.flags.stk16=1;S.mood+=15;S.newMsg.push(`16 вкладишів! Сашко — найкрутіший у класі: настрій +15.`)}
+ if(n>=G.STK.length&&!S.flags.turbo){S.flags.turbo=1;S.en++;G.grant('turbo');S.newMsg.push(`Повна колекція «Турбо»! +1 сила щотижня назавжди.`)}};
+G.stkSwap=()=>{const d=Object.keys(S.stk).reduce((a,k)=>a+S.stk[k]-1,0);if(d<3)return `Потрібно 3 дублікати`;let need=3;
+ for(const k of Object.keys(S.stk).sort((a,b)=>S.stk[b]-S.stk[a])){while(S.stk[k]>1&&need>0){S.stk[k]--;need--}}
+ const missing=G.STK.map((_,i)=>i).filter(i=>!S.stk[i]);if(!missing.length)return `Колекцію вже зібрано`;const i=pick(missing);S.stk[i]=1;G.stkCheck();return {t:`Обміняли три дублікати у дворі на «${G.STK[i][0]}»!`}};
+
+/* ---------- УРОКИ 90-Х ДЛЯ СЬОГОДНІ ---------- */
+G.LESSONS=[
+ ['inflation',`Інфляція з'їдає готівку`,`Купони втрачали 5–10% вартості щотижня. Хто тримав зарплату в шухляді — бідніть швидше за всіх.`,`Інфляція й сьогодні з'їдає заощадження, хоч і повільніше. Гроші «під матрацом» щороку дешевшають. Порівнюйте ставку депозиту чи дохідність інвестицій з інфляцією: якщо вона нижча — ви втрачаєте.`,s=>s.w>=4&&yearOf(s.w)<1996],
+ ['spread',`Комісія обміну`,`Міняла заробляв на різниці між курсом купівлі й продажу.`,`Обмінники, банки й картки теж беруть комісію та спред. 2–4% на кожному обміні за рік складаються у відчутну суму. Порівнюйте курси й не міняйте валюту туди-сюди без потреби.`,s=>s.exW>0],
+ ['pyramid',`Ознаки піраміди`,`«Золотий Колос» платив старим вкладникам грошима нових — доки нові не закінчились.`,`Ознаки ті самі й сьогодні: гарантований високий дохід, бонуси за залучення друзів, тиск «встигніть до кінця акції», немає ліцензії. Перевіряйте компанію в реєстрах фінансових регуляторів. Якщо дохід здається надто гарним — найімовірніше, це обман.`,s=>Object.keys(s.pyr).length>0],
+ ['pyrdead',`Ризикуйте лише тим, що готові втратити`,`Піраміда лопнула за один день — і гроші разом з нею.`,`У ризиковані активи вкладайте лише ту частину, втрата якої не зруйнує ваше життя. Подушка безпеки й гроші на базові потреби мають лежати окремо.`,s=>Object.values(s.pyr).some(p=>p.dead)],
+ ['loan',`Ціна кредиту`,`2,5% на тиждень звучить скромно, але за рік борг зростає більш ніж утричі.`,`Дивіться на реальну річну ставку, а не на «маленький щоденний відсоток». Складні відсотки працюють і проти вас: позичайте на те, що приносить дохід, а не на споживання.`,s=>s.loan>0],
+ ['emergency',`Фінансова подушка`,`Без запасів одна погана зима — і сім'я в лікарні.`,`Подушка на 3–6 місяців витрат рятує, коли втрачаєш роботу чи хворієш. Почніть з малого: відкладайте частину кожного доходу ще до того, як почали витрачати.`,s=>s.flags.hpSaved||s.flags.moodSaved],
+ ['payback',`Строк окупності`,`Ларьок за $250 з доходом близько $18 на тиждень окупався приблизно за 14 тижнів.`,`Перш ніж вкладатися в бізнес, порахуйте строк окупності: вкладення ÷ чистий прибуток за період. Врахуйте оренду, податки, конкурентів і час, який бізнес забере у вас.`,s=>G.nBiz()>0],
+ ['depth',`Глибина ринку`,`Продаєте багато одразу — ціна на базарі падає з кожною одиницею.`,`Великий обсяг одразу продається дешевше: на ринку обмежена кількість покупців за доброю ціною. Розбивайте великі угоди на частини й шукайте кількох покупців.`,s=>s.st.sold>=60],
+ ['diversify',`Диверсифікація`,`Криза 1998-го вдарила по тих, хто тримав усе в гривні, ОВДП чи одному банку.`,`Не тримайте всі гроші в одній валюті, одному банку чи одному активі. Диверсифікація нудна, але саме вона рятує в кризу.`,s=>s.flags.crisis||s.flags.bankDead],
+ ['network',`Зв'язки — це капітал`,`Кум, сауна, полювання з генералом — у 90-ті зв'язки відкривали двері.`,`Мережа контактів і сьогодні — капітал. Найкраще працює чесний обмін допомогою: спершу давайте, потім просіть. Підтримуйте стосунки, а не лише користуйтеся ними.`,s=>s.ties>=10],
+ ['family',`Сім'я — це ресурс`,`Щаслива сім'я дає вам сили, а виснажена — йде.`,`Вигорання реальне. Час із близькими — не втрачений час, а ресурс, з якого ви берете сили на роботу. Плануйте його так само серйозно, як справи.`,s=>s.flags.moodSaved||(s.mood>=85&&s.w>26)],
+ ['fraud',`Як не стати жертвою шахраїв`,`«Мерседес» без документів, фальшиві долари, «гарантований дохід».`,`Шахраї тиснуть поспіхом і обіцянками. Перевіряйте документи, не робіть передоплату незнайомцям, нікому не повідомляйте коди з SMS. Будь-яке «тільки сьогодні» — привід зупинитися й подумати.`,s=>s.seen.merc||s.seen.n_scam_deposit||s.seen.certscam||s.seen.fake],
+ ['education',`Освіта — найкраща інвестиція`,`Освіта визначала, чи вирвуться діти з бідності.`,`Навчання дає найвищу віддачу: нові навички підвищують дохід усе життя. І це стосується не лише дітей — ваша власна освіта теж.`,s=>s.flags.olya==='student'||s.edu>=75],
+ ['honesty',`Репутація накопичується`,`Порядність давала довіру людей і спокій удома.`,`Репутація працює як складні відсотки: будується повільно, а втрачається за один день. Чесність — довгострокова стратегія.`,s=>s.repH>=60],
+ ['crime',`Ціна «сірих» схем`,`Швидкі гроші з кримінальним присмаком закінчувались обшуком.`,`«Сірі» схеми можуть дати швидкий прибуток, але штрафи, втрата бізнесу чи свободи з'їдають усю вигоду. Рахуйте ризик, а не лише дохід.`,s=>s.repC>=30],
+ ['luck',`Удача — не стратегія`,`Колесо фортуни інколи дарує джекпот, але найчастіше — порожній сектор.`,`Азартні ігри математично вигідні організатору. Граєте — то лише на суму, яку готові втратити, і ніколи не відіграйтеся в борг.`,s=>(s.st.spins||0)>=5]
+];
+G.profile=()=>{const s=S,st=s.st,P=[],wk=Math.max(1,st.weeks||1);
+ const idle=(st.idle||0)/Math.max(1,Math.min(wk,156));
+ P.push(idle>.35?[`Заощадження`,`Ви часто тримали купони, поки вони знецінювались. Сьогодні це аналог грошей «під матрацом» при інфляції: шукайте, де гроші хоча б не дешевшають.`]:[`Заощадження`,`Ви вміло захищали гроші від інфляції. Зберігайте цю звичку й у житті.`]);
+ P.push(st.pyrIn?[`Ризик`,`Ви вкладали в піраміди. Пам'ятайте ознаки: надто високий гарантований дохід і гроші нових учасників.`]:[`Ризик`,`Ви оминули піраміди. Скептицизм до «гарантованих» прибутків — цінна навичка.`]);
+ P.push(G.nBiz()>=3||s.bank>0?[`Диверсифікація`,`Кілька джерел доходу — ваша сильна сторона.`]:[`Диверсифікація`,`Більшість доходу йшла з одного джерела. Подумайте, як мати кілька незалежних.`]);
+ const am=(st.moodSum||0)/wk;
+ P.push(am>=65?[`Баланс`,`Сім'я була щаслива. Ви знайшли рівновагу між справами й домом.`]:[`Баланс`,`Настрій сім'ї був низький (у середньому ${Math.round(am)}). У житті це вигорання — плануйте час для близьких.`]);
+ if(s.flags.hadLoan)P.push([`Борги`,s.loan>0?`Ви завершили з боргом. Складні відсотки працюють проти позичальника.`:`Ви брали кредит і повернули його — головне, щоб він працював на дохід.`]);
+ return P};
+
 /* ---------- ДОСЯГНЕННЯ ---------- */
 G.ACH=[
  ['first',`Перший тиждень`,`Пережити перший тиждень.`,s=>s.w>=2],
@@ -770,6 +854,18 @@ G.ACH=[
  ['items15',`Повна хата`,`15 покупок для дому.`],
  ['helper',`Права рука`,`Найняти помічника.`],
  ['biz10',`Магнат`,`10 різних справ одночасно.`],
+ ['treasure',`Скарб`,`Знайти скарб на дачі.`,null,1],
+ ['egg_logo',`Археолог`,`Знайти заначку діда.`,null,1],
+ ['egg_window',`Сімейний скарб`,`Достукатися до своєї родини.`,null,1],
+ ['future',`Лист із майбутнього`,`Отримати лист від себе.`,null,1],
+ ['ufo',`Вони серед нас`,`Побачити НЛО.`,null,1],
+ ['jackpot',`Джекпот!`,`Зірвати джекпот на колесі фортуни.`,null,1],
+ ['talisman',`Талісман`,`Виграти талісман удачі.`],
+ ['turbo',`Колекціонер`,`Зібрати всі вкладиші «Турбо».`],
+ ['stk12',`Пів колекції`,`Зібрати 12 різних вкладишів.`,s=>Object.keys(s.stk||{}).length>=12],
+ ['sprint',`Спринтер`,`Пройти спринт або виклик дня.`],
+ ['daily',`Виклик прийнято`,`Завершити виклик дня.`],
+ ['lessons',`Уроки засвоєно`,`Відкрити всі уроки 90-х.`],
  ['net20',`Нетворкер`,`20 разів попрацювати з нетворком.`,s=>s.st.net>=20],
  ['w_eng',`Інженер`,`Пройти гру за Миколу.`],['w_tch',`Вчителька`,`Пройти гру за Ірину.`],['w_box',`Боксер`,`Пройти гру за Віталія.`],
  ['w_frm',`Колгоспник`,`Пройти гру за Петра.`],['w_cop',`Кооператор`,`Пройти гру за Олега.`]
@@ -800,9 +896,11 @@ G.ending=()=>{
  fates.push(`Оля: `+(f.olyaCanada?`вчиться в Торонто, дзвонить щонеділі.`:ol==='student'?`студентка університету, вступила сама.`:ol==='bribe'?`студентка (за $600 у конверті).`:ol==='market'?`торгує на ринку, мріє про власний магазин.`:s.w>180?`шукає себе.`:`ще школярка.`));
  fates.push(`Сашко: `+(f.coder?`програміст — робить сайти для американців.`:f.sasha==='bad'?`стоїть на обліку в міліції.`:f.sasha==='sport'?`кандидат у майстри спорту з боксу.`:s.edu>=60?`відмінник, мріє про інститут.`:`звичайний школяр.`));
  fates.push(`${c.spouse}: `+(s.mood>=70?`у домі щастя — каже, найкращі роки попереду.`:s.mood>=35?`втома, але поруч.`:`мовчання за вечерею. Дуже багато мовчання.`));
+ if(s.mode!=='full'&&s.over==='win'){t=`1993-й пройдено: «${G.RANKS[s.rank][1]}»`;x=`Ви пережили рік гіперінфляції. Статок ${G.usd(w)}. ${w>=5000?'Для 1993-го це фантастика!':w>=1500?'Дуже гідно для такого року.':w>=500?'Непогано: сім\'я сита, а заначка є.':'Головне — вижили.'}`}
  const score=Math.round(w+s.repH*30+s.mood*20+s.edu*25+(f.director?5000:0)+(f.deputy?3000:0));
  const ach=[];
- if(s.over==='win'){ach.push('win','w_'+s.ch);if(w>=50000)ach.push('newukr');if(s.repH>=80)ach.push('honest');if(s.mood>=80)ach.push('family');if(s.dif===2)ach.push('hardcore')}
+ if(s.over==='win'&&s.mode!=='full'){ach.push('sprint');if(s.mode==='daily')ach.push('daily')}
+ if(s.over==='win'&&s.mode==='full'){ach.push('win','w_'+s.ch);if(w>=50000)ach.push('newukr');if(s.repH>=80)ach.push('honest');if(s.mood>=80)ach.push('family');if(s.dif===2)ach.push('hardcore')}
  if(s.over==='prison')ach.push('prison');
  return {t,x,fates,score,worth:w,ach};
 };

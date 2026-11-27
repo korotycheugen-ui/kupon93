@@ -174,13 +174,39 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .share{width:100%;min-height:96px;font:14px "PT Sans";border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;margin-top:4px}
 .helpb p{font-size:15px;margin:0 0 8px;color:inherit!important}
 @media(max-width:560px){.reps{grid-template-columns:repeat(2,minmax(0,1fr))}.rank{grid-column:span 2}.st span{font-size:16px}}
+  .pop{position:fixed;left:0;right:0;bottom:84px;z-index:9;padding:0 10px;display:flex;justify-content:center;pointer-events:none}
+.pop[hidden]{display:none}
+.popc{pointer-events:auto;max-width:560px;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--kup);border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.35);max-height:46vh;overflow:auto}
+.popc h3{margin:2px 0 6px;font:400 18px "Russo One",sans-serif}.popc p{margin:0 0 10px;font-size:15px}.popc .wk{color:var(--mute);font-size:13px}
+.tut-hl{outline:3px solid #f2c230!important;outline-offset:3px;border-radius:12px;position:relative;z-index:2;box-shadow:0 0 0 9999px rgba(0,0,0,.0)}
+[data-info]{cursor:help}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 6px}.dots i{width:8px;height:8px;border-radius:50%;background:#3a3c44}.dots i.on{background:#ff5b4c}
+.helpb details{border-top:1px solid var(--line);padding:6px 0}.helpb details:first-child{border-top:0}
+.helpb summary{font:400 16px "Russo One",sans-serif;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.helpb details p{font-size:15px;margin:4px 0 6px}
+  .wheelrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,#2a1d45,#5b3c8c);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.wheelrow>div{flex:1 1 220px}.wheelrow b{display:block;font:400 16px "Russo One",sans-serif}.wheelrow small{display:block;font-size:13px;color:#ddd3f2;line-height:1.35}
+.wheelrow .btn.pri{background:#f2c230;color:#1a1a1e}
+.wheel{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:6px auto 10px}.wheel svg{width:100%;height:100%;display:block}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #f2c230;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.wres[hidden]{display:none}.bigwin{font-size:19px;border-left-color:#f2c230!important}
+.stks{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-bottom:8px}
+.stks div{position:relative;background:var(--bg);border-radius:9px;padding:6px 8px;min-height:58px;opacity:.5;border:1px dashed var(--line)}
+.stks div.on{opacity:1;border:1px solid var(--kup);background:linear-gradient(160deg,var(--card),var(--kupbg))}
+.stks div.rare.on{border-color:#e0a800;box-shadow:inset 0 0 0 1px #e0a800}
+.stks b{font:12px "PT Mono",monospace;color:var(--mute)}.stks span{display:block;font-size:13px;font-weight:700;line-height:1.2}.stks em{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;color:var(--kup);font-weight:700}
+.les summary{font-weight:700;min-height:36px;display:flex;align-items:center;cursor:pointer}.les{border-top:1px solid var(--line);padding:4px 0}.les p{font-size:14px;margin:4px 0}
+.pop.lesson .popc{border-color:#1f7a4c}
+.achs div.secret{opacity:.7;border:1px dashed #f2c230}
+.ch.daily{background:linear-gradient(90deg,#3a2a10,#6b4a12)!important;border-color:#e0a800!important}
+.difs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.logo{font-size:21px}.difs{grid-template-columns:minmax(0,1fr)}.tog{margin-left:0}}
 </style>
 </head>
 <body>
 <div class="app">
  <header>
-  <div class="logo"><span>КУПОН <b>'93</b></span></div><div class="hbtn"><button class="menu ap" data-autodlg>Автопілот</button><button class="menu" data-menu>Меню</button></div>
+  <div class="logo"><span data-egg="logo" style="cursor:pointer">КУПОН <b>'93</b></span></div><div class="hbtn"><button class="menu ap" data-autodlg>Автопілот</button><button class="menu" data-menu>Меню</button></div>
  </header>
  <div class="scene" id="scene"></div>
  <div id="news"></div>
@@ -201,6 +227,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 </div>
 <div class="endbar"><button id="endBtn">Кінець тижня ▶</button></div>
 <div class="toast" id="toast" aria-live="polite"></div>
+<div class="pop" id="pop" hidden></div>
 <div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
 <script src="core.js"></script>
 <script src="events.js"></script>
