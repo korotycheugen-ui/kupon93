@@ -116,7 +116,8 @@ function render(){
  $('#goals').innerHTML=`<div class="gh" data-info="goals"><b>Завдання</b><small>нагорода — долари й бонус</small></div>`+S.goals.map(g=>{const p=Math.round(G.goalProg(g)*100),left=g.dl-S.w;
   return `<div class="goal"><div><span>${G.goalText(g)}</span><small>${G.usd(g.rew)} + ${G.goalBonus(g)} · ${left<=1?'<b class="bad">останній тиждень</b>':`ще ${left} тиж`}</small></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
  const badge={biz:S.orders.length};
- document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===G.tab);const n=badge[b.dataset.t];b.querySelector('i').textContent=n?n:''});
+ if(S.prog){S.tabsOn=S.tabsOn||{};for(const [t,f,n,d] of TABU){if(!S.tabsOn[t]&&f(S)){S.tabsOn[t]=1;if(S.w>1)setTimeout(()=>toast(`<b>Нова вкладка: ${n}</b><br>${d}`,'goal'),600)}}if(G.tab!=='acts'&&!S.tabsOn[G.tab])G.tab='acts'}
+ document.querySelectorAll('#tabs button').forEach(b=>{b.hidden=!!S.prog&&b.dataset.t!=='acts'&&!(S.tabsOn||{})[b.dataset.t];b.setAttribute('aria-selected',b.dataset.t===G.tab);const n=badge[b.dataset.t];b.querySelector('i').textContent=n?n:''});
  $('#panel').innerHTML={acts:pActs,market:pMarket,biz:pBiz,money:pMoney,family:pFamily,log:pLog}[G.tab]();
  $('#endBtn').textContent=S.en>0?`Кінець тижня ▶  (сил: ${S.en})`:'Кінець тижня ▶';
  renderModal();
@@ -147,6 +148,7 @@ function nowList(){const L=[],y=G.yearOf(S.w),ra=Object.values(S.rel).reduce((a,
  if(can('dacha'))add(`Дача`,`їжа чи паливо без грошей`,'data-act="dacha"');
  return L}
 const grp=(id,h,body)=>`<section class="grp" data-grp="${id}"><h4 class="gh4">${h}</h4>${body}</section>`;
+const TABU=[['market',s=>s.w>=2,`Базар`,`купуйте дешевше, продавайте дорожче`],['family',s=>s.w>=3,`Сім'я`,`діти, дім і що робить рідних щасливими`],['money',s=>s.w>=4||s.cash/s.rate>40,`Гроші`,`обмін купонів на долари й банк — купони тануть щотижня`],['biz',s=>s.w>=6||(s.orders||[]).length>0,`Справи`,`замовлення й власний бізнес`],['log',s=>s.w>=8,`Журнал`,`історія, досягнення й колекції`]];
 const UNL=[['net',s=>s.w>=5||s.ties>=3,`Нетворкінг`,`зв'язки дають дохід, знижки й захист — вкладка «Дії»`],['trip',s=>s.w>=8||s.usd>=40,`Поїздки за кордон`,`човником до Польщі й Туреччини — вкладка «Дії»`],['fun',s=>s.w>=4,`Ярмарок і ігри`,`раз на тиждень — ярмарок у ДК і міні-ігри`],['stk',s=>Object.keys(s.stk||{}).length>0,`Вкладиші «Турбо»`,`колекція — у вкладці «Журнал»`]];
 function unl(){const o={};S.unl=S.unl||{};for(const [k,f,n,d] of UNL){const v=S.unl[k]||(f(S)?1:0);if(v&&!S.unl[k]){S.unl[k]=1;if(S.w>1)setTimeout(()=>toast(`<b>Відкрито: ${n}</b><br>${d}`,'goal'),300)}o[k]=v}return o}
 function pActs(){
@@ -455,13 +457,17 @@ function menu(){
 let qMode='quick',pickCh='eng',pickDif=1,pickMode='full',pickLook=0,pickStory=false,pickKids=false;
 function missionHtml(again){const c=G.CHARS[S.ch],D=G.DREAMS[S.ch],sg=G.SIG[S.ch],sd=typeof sg[1]==='function'?sg[1](S):sg[1],short=S.mode!=='full';
  const aff=(G.AFF[S.ch]||[]).map(k=>G.BIZ[k].L[0].n).join(', ');
+ if(S.prog&&!again)return `<div class="mission">${G.ART.portrait(S.ch,1)}</div><div class="wk">${c.n}, ${c.role}</div><h2>${short?'Мета: пережити 1993 рік':'Мета: провести сім\'ю до 1999 року'}</h2>
+ <p class="txt">Гроші, сім'я і здоров'я мають бути вище нуля. Почніть з базару, а гра підкаже решту — нові можливості відкриватимуться по одній.</p>
+ ${D?`<div class="sum"><b>Мрія: ${D.n}</b></div>`:''}
+ <button class="ch go" data-goalok>Почати →</button>`;
  return `<div class="mission">${G.ART.portrait(S.ch,1)}</div><div class="wk">${c.n}, ${c.role}</div><h2>${short?'Ваша мета: пережити 1993 рік':'Ваша мета: провести сім\'ю до 1999 року'}</h2>
  <p class="txt">${short?`26 ходів, кожен — два тижні. Не дайте здоров'ю й настрою сім'ї впасти до нуля. Наприкінці отримаєте результат, яким можна поділитися.`:`Шість років гіперінфляції, рекету й криз. Не дайте здоров'ю й настрою сім'ї впасти до нуля. Ваш результат — не лише статок, а й сім'я, люди, яким ви допомогли, і чесність.`}</p>
  <div class="sum"><b>Як цього досягти</b><div>1. Продайте товар на базарі й міняйте купони на долари — купони тануть щотижня.</div><div>2. Відкрийте першу справу у «Справах»: ★ ${aff} — для вас вигідніші.</div><div>3. Не забувайте родину: вечір з родиною, уроки з дітьми, відпочинок.</div><div>4. Не знаєте, що робити, — блок «Що зробити зараз» у «Діях».</div></div>
  ${D?`<div class="sum"><b>Мрія: ${D.n}${short?' (у повній кампанії)':''}</b><div>${D.how||D.d}</div></div>`:''}
  <div class="sum"><b>Фірмова дія ★ ${sg[0]}</b><div>${sd} Раз на 26 тижнів, у вкладці «Дії».</div></div>
  <button class="ch go" ${again?'data-back':'data-goalok'}>${again?'Повернутися до гри':'Зрозуміло, почати →'}</button>`}
-function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;G.tab='acts';prev={};startWeek([]);if(S.modal&&S.w===1){S.modal.stage='goal';save();render()}}
+function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;S.prog=meta.runs.length<3&&pickMode!=='daily'?1:0;S.tabsOn={};G.tab='acts';prev={};startWeek([]);if(S.modal&&S.w===1){S.modal.stage='goal';save();render()}}
 function quickSel(){
  openModal(`<div class="wk">Швидкий старт</div><h2>Хто ви в 1993-му?</h2><p class="txt">${qMode==='quick'?`Україна, гіперінфляція. Мета — пережити 1993 рік: 26 ходів, кожен — два тижні. Купони тануть, тож думайте швидко.`:`Україна, гіперінфляція. Мета — провести сім'ю до 1999 року. Купони тануть щотижня, тож думайте швидко.`}</p>
   <div class="chips qmode"><button class="chip ${qMode==='quick'?'on':''}" data-qm="quick">15 хвилин · 1993</button><button class="chip ${qMode==='full'?'on':''}" data-qm="full">Уся історія · 1993–1998</button></div><div class="qch">${Object.keys(G.CHARS).map(k=>`<button class="qc" data-qch="${k}"><i class="av">${G.ART.portrait(k,1)}</i><b>${G.CHARS[k].n}</b><small>${G.CHARS[k].role}</small></button>`).join('')}</div>
@@ -503,7 +509,7 @@ function introSlides(i){
   ${i>0?`<button class="ch" data-intro="${i-1}">← Назад</button>`:''}<button class="lnk" data-introdone>Пропустити знайомство</button>`,'start');
 }
 const TUT=[
- {core:1,sel:'#hud .gas',h:`Чотири головні показники`,t:`<b>Гроші</b> — усі ваші купони й долари разом. Купони тануть щотижня, тож тримайте заощадження в доларах. <b>Сім'я</b> — настрій і стосунки з рідними. <b>Здоров'я</b> — разом з їжею й паливом. <b>Ризик</b> — наскільки ви цікаві рекету й міліції. Якщо сім'я чи здоров'я впадуть до нуля, гра закінчиться. Натисніть будь-яку картку, щоб побачити пояснення.`},
+ {core:1,sel:'#hud .gas',h:`Стежте за чотирма картками`,t:`<b>Гроші</b>, <b>сім'я</b> і <b>здоров'я</b> мають бути вище нуля. <b>Ризик</b> — щоб був низьким. Натисніть на картку — побачите пояснення.`},
  {sel:'[data-s="en"]',h:`Сили`,t:`Сили — ваш час. Кожна дія коштує 1 силу, поїздка за кордон — 3. Щотижня сили відновлюються. Але якщо тижнями працювати без відпочинку й без сім'ї, накопичується втома — і вона б'є по здоров'ю.`},
  {sel:'#hud .dream',h:`Мрія вашого персонажа`,t:`У кожного героя своя мрія — і своя фірмова дія ★ у вкладці «Дії», яку можна використати раз на пів року. Здійснена мрія — окремий фінал і великий бонус до рахунку.`,skip:()=>!document.querySelector('#hud .dream')},
  {sel:'#hud .goalline',h:`Завдання`,t:`Три цілі на 6 тижнів. За кожну — долари й бонус. Найпростіший спосіб зрозуміти, чим зайнятися. Кнопка нижче відкриває всі показники: запаси, репутацію, статус і всі завдання.`,skip:()=>!document.querySelector('#hud .goalline')},
@@ -512,8 +518,8 @@ const TUT=[
  {sel:'#tabs',h:`Вкладки`,t:`<b>Дії</b> — що робити цього тижня. <b>Базар</b> — купити й продати товар, обміняти валюту, купити їжу. <b>Справи</b> — замовлення, бізнес, «криша». <b>Гроші</b> — міняла, банк, кредити. <b>Сім'я</b> — діти, речі для дому, пояснення показників. <b>Журнал</b> — історія й досягнення.`},
  {sel:'.supply',h:`Запаси`,t:`Тут швидко купуються їжа й паливо. Увімкнена <b>автозакупівля</b> сама докуповує їх наприкінці тижня, якщо є гроші. Залиште її ввімкненою, поки освоюєтесь.`},
  {sel:'[data-act="bazaar"]',h:`Перший крок`,t:`Найкращий початок: <b>станьте на базарі</b> й продайте те, що вам видали замість зарплати. Потім обміняйте зайві купони на долари — у тій самій вкладці «Базар», розділ «Міняла».`},
- {core:1,sel:'.now',h:`Що зробити зараз`,t:`Гра сама підказує три найкорисніші дії цього тижня. Натисніть — і дія виконається. Решта дій згорнута нижче по групах.`,skip:()=>!document.querySelector('.now')},
- {core:1,sel:'#endBtn',h:`Кінець тижня`,t:`Коли сили закінчились або більше нічого робити — тисніть тут. Підсумок тижня з'явиться разом з наступною подією. Навчання завершено — далі гра підказуватиме, коли відкриєте щось нове.`}
+ {core:1,sel:'.now',h:`Не знаєте, що робити?`,t:`Тут гра сама підказує найкорисніші дії. Просто натискайте зверху вниз.`,skip:()=>!document.querySelector('.now')},
+ {core:1,sel:'#endBtn',h:`Кінець тижня`,t:`Сили скінчились — тисніть тут. Нові вкладки й дії відкриватимуться самі, по одній.`}
 ];
 function tutShow(){
  if(!S||S.tut==null||S.modal||autoRun)return;
@@ -522,7 +528,8 @@ function tutShow(){
  const st=TUT[i];if(st.sel==='.supply'||st.sel==='.now'||st.sel==='[data-act="bazaar"]'){if(G.tab!=='acts'){G.tab='acts';render();return}}
  document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
  const el=document.querySelector(st.sel);if(el){el.classList.add('tut-hl');el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
- pop(`<div class="wk">Навчання · ${i+1} з ${TUT.length}</div><h3>${st.h}</h3><p>${st.t}</p><div class="bts">${i>0?btn('data-tut="-1"','← Назад'):''}${btn('data-tut="1"',i<TUT.length-1?'Далі →':'Готово','pri')}${btn('data-tutskip','Пропустити навчання')}</div>`,'tut');
+ const tn=meta.tutCore?TUT.filter(t=>t.core):TUT,ti=tn.indexOf(st)+1;
+ pop(`<div class="wk">Навчання · ${ti} з ${tn.length}</div><h3>${st.h}</h3><p>${st.t}</p><div class="bts">${i>0?btn('data-tut="-1"','← Назад'):''}${btn('data-tut="1"',i<TUT.length-1?'Далі →':'Готово','pri')}${btn('data-tutskip','Пропустити навчання')}</div>`,'tut');
 }
 const TABI={
  market:[`Базар і міняла`,`Щоб торгувати, витратьте 1 силу на «Стати на базарі». Купуйте дешевше — продавайте дорожче: ціна падає з кожною проданою одиницею, тож великі партії продавайте частинами. Кількість обирайте кнопками «1 / 5 / 10 … Макс». У «Міняли» введіть суму в доларах — одразу побачите, скільки отримаєте.`],
@@ -723,7 +730,7 @@ document.addEventListener('click',e=>{
  if(d.sumok!=null){S.modal.sumSeen=1;save();return render()}
  if(d.close!=null){S.modal=null;save();return render()}
  if(d.ch!=null)return choose(+d.ch);
- if(d.t){G.tab=d.t;render();return tabIntro(d.t)}
+ if(d.t){G.tab=d.t;if(S.prog){S.tabsOn=S.tabsOn||{};S.tabsOn[d.t]=1}render();return tabIntro(d.t)}
  if(d.unpop!=null)return unpop();
  if(d.tut!=null){S.tut=Math.max(0,S.tut+(+d.tut));return tutShow()}
  if(d.tutskip!=null){S.tut=null;meta.tutDone=1;saveMeta();unpop();return save()}

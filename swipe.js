@@ -78,8 +78,7 @@ function pick(){
 }
 
 /* ---- малювання ---- */
-const PIMG=new Set(window.SW.PIMG||[]);
-const face=(k,m)=>PIMG.has(k)?`<img src="img/p/${k}.webp" alt="" draggable="false">`:(A.portrait(k,m)||A.portrait('gr',m));
+const face=(k,m)=>A.portrait(k,m)||A.portrait('gr',m);
 
 function meters(prev){
  K.forEach(k=>{

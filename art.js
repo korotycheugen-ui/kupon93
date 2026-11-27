@@ -112,7 +112,8 @@ A.P={
  frM:{n:`кум`,sk:'c',h:'short',hc:'#3a2a20',acc:['stache','stubble'],mc:'#3a2a20',cl:'vatnik',cc:'#6a5a4a',cc2:'#4a3a2a',bg:'#d8a040'},
  pastor:{n:`пастор`,fs:'long',ns:'m',sk:'b',h:'grey',hc:'#9a948e',acc:['lines'],cl:'blazer',cc:'#2a2a34',cc2:'#f3efe6',bg:'#c8a64a',age:1}
 };
-A.portrait=(k,mood)=>{const p=A.P[k];return p?A.face(p,mood):''};
+A.IMG=new Set(["boss", "box", "cop", "dir", "doc", "eng", "frF", "frM", "frm", "gal", "gr", "john", "les", "mil", "nat", "official", "ol", "pastor", "sa", "spF", "spM", "spM2", "tch", "tolik", "valera", "vera", "zhora", "zhora2"]);
+A.portrait=(k,mood)=>{if(A.IMG.has(k))return `<img class="pimg" src="img/p/${k}.webp" alt="${(A.P[k]&&A.P[k].n)||''}" draggable="false">`;const p=A.P[k];return p?A.face(p,mood):''};
 A.moodOf=s=>s.mood>=65?1:s.mood>=35?0:-1;
 
 /* ===================== СЦЕНИ ===================== */
