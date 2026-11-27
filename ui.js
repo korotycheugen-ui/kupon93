@@ -440,7 +440,8 @@ function menu(){
  openModal(`<div class="keyart">${G.ART.key()}</div><div class="big">КУПОН <b>'93</b></div>
   <p>Україна, 1993–1998. Гіперінфляція, рекет, піраміди, гривня, криза. Шість років, щоб вижити — і, можливо, стати олігархом.</p>
   <div class="rate0" id="r0">$1 = 650 крб</div><p style="font-size:13px">так виглядав курс купона протягом 1993 року</p>
-  ${!(sv&&sv.v===4&&!sv.over)&&!meta.runs.length?`<button class="ch go big2" data-quick>Грати зараз<small>2 дотики — і ви в 1993-му</small></button>`:''}
+  <a class="ch go big2" href="swipe.html" style="display:block;text-decoration:none">Легка гра · свайп<small>5 хвилин · тягни картку вліво чи вправо</small></a>
+  ${!(sv&&sv.v===4&&!sv.over)&&!meta.runs.length?`<button class="ch big2" data-quick>Повна гра · 15 хвилин<small>2 дотики — і ви в 1993-му</small></button>`:''}
   ${sv&&sv.v===4&&!sv.over?`<button class="ch go" data-cont>Продовжити · ${G.CHARS[sv.ch].n}, ${G.yearOf(sv.w)}${sv.mode==='daily'?' (виклик дня)':sv.mode==='quick'?' (15 хвилин)':sv.mode==='sprint'?' (спринт)':''}</button>`:''}
   <button class="ch ${sv||!meta.runs.length?'':'go'}" data-new>${meta.runs.length?'Нова гра':'Нова гра з налаштуваннями'}</button>
   <button class="ch daily" data-daily>Виклик дня · ${dayStr()}<small>15 хвилин, однаковий день для всіх — порівняйте результат з друзями${meta.daily&&meta.daily[dayStr()]?` · ваш рекорд сьогодні: ${fmt(meta.daily[dayStr()])}`:''}</small></button>

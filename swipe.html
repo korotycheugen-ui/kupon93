@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>КУПОН '93: Свайп</title>
+<meta name="description" content="Сім років дев'яностих. Чотири шкали. Одне рішення за раз.">
+<meta name="theme-color" content="#1b1720">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1b1720;--paper:#f1e8d6;--ink:#2a2128;--mute:#8c8290;--ochre:#d9a23a;--red:#c8432f;--teal:#3f8f8a;--green:#5aa05a}
+html,body{height:100%;background:var(--bg);color:#f3ede2;font:16px/1.4 "PT Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{display:flex;justify-content:center}
+main{width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+section[hidden]{display:none!important}
+h1,.ttl{font-family:"Russo One",sans-serif;letter-spacing:.02em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* шкали */
+#bars{display:flex;justify-content:space-around;padding:6px 4px 10px}
+.k{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px}
+.k .dot{height:9px;display:flex;align-items:center;justify-content:center}
+.k .dot::before{content:"";width:0;height:0;border-radius:50%;background:#f3ede2;transition:.15s}
+.k .dot.dsm::before{width:6px;height:6px}.k .dot.dbig::before{width:12px;height:12px}
+.k .ico{position:relative;width:44px;height:44px;border-radius:12px;background:#332b38;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:inset 0 0 0 2px #4a3f50}
+.k .fill{position:absolute;left:0;right:0;bottom:0;background:var(--ochre);opacity:.85;transition:height .5s cubic-bezier(.3,1.4,.5,1)}
+.k[data-k=f] .fill{background:var(--teal)}.k[data-k=h] .fill{background:var(--red)}.k[data-k=c] .fill{background:#9a86c4}
+.k .ico span{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.k[hidden]{display:none}
+.k.new .ico{animation:newk 2.4s}
+@keyframes newk{0%{transform:scale(.3)}20%{transform:scale(1.25);box-shadow:0 0 0 4px var(--ochre),0 0 24px var(--ochre)}60%{box-shadow:0 0 0 4px var(--ochre)}}
+.k small{font-size:11px;color:var(--mute)}
+.k.low .ico{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px var(--red),0 0 12px var(--red)}}
+.k.up .ico{animation:upf .7s}.k.down .ico{animation:dnf .7s}
+@keyframes upf{30%{transform:scale(1.15);box-shadow:inset 0 0 0 3px var(--green)}}
+@keyframes dnf{30%{transform:scale(.88);box-shadow:inset 0 0 0 3px var(--red)}}
+/* дата */
+#top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}
+#date{font-family:"Russo One";font-size:18px;color:#f3ede2}
+#yr{height:3px;background:#332b38;border-radius:2px;margin:6px 0 2px}#yearbar{height:100%;background:var(--ochre);border-radius:2px;transition:width .4s}
+#dream{font-size:13px;color:var(--mute);margin-top:4px;display:flex;gap:6px;align-items:center;justify-content:center}
+#stars{color:var(--ochre);letter-spacing:2px}
+/* картка */
+#stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:380px;position:relative}
+#hint{height:28px;font-family:"Russo One";font-size:17px;color:var(--ochre);text-align:center}
+#card{position:relative;width:100%;max-width:340px;background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 18px 20px;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px #2a2128;touch-action:none;user-select:none;cursor:grab;transition:transform .23s ease-out;will-change:transform}
+#card:active{cursor:grabbing}
+#card.in{animation:cin .26s ease-out}
+@keyframes cin{from{transform:translateY(18px) scale(.96);opacity:.3}}
+#card.fly{transition:transform .25s ease-in}
+#card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.45}
+#card.l{box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px #2a2128,-10px 0 0 -2px var(--ochre)}
+#card.r{box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px #2a2128,10px 0 0 -2px var(--ochre)}
+#pt{width:150px;height:150px;margin:0 auto 8px}#pt svg{width:100%;height:100%;pointer-events:none}
+#who{text-align:center;font-family:"Russo One";font-size:15px;color:#7a3a2a;margin-bottom:6px}
+#txt{font-size:19px;line-height:1.35;text-align:center;min-height:78px}
+#opts{display:flex;gap:10px;width:100%;max-width:340px;margin-top:14px}
+#opts button{flex:1;padding:12px 8px;border-radius:12px;background:#2d2633;box-shadow:inset 0 0 0 2px #4a3f50;font-weight:700;font-size:15px;line-height:1.2;min-height:52px}
+#opts button:hover{box-shadow:inset 0 0 0 2px var(--ochre)}
+#optL{text-align:left}#optR{text-align:right}
+.tip{text-align:center;color:var(--mute);font-size:12px;margin-top:10px}
+/* меню і фінал */
+#menu,#end{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:20px 0}
+h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e}
+.sub{font-size:17px;color:#d8cfc2;max-width:300px}
+.rules{display:flex;gap:10px;justify-content:center;font-size:26px}
+.big{font-family:"Russo One";font-size:20px;background:var(--red);color:#fff;padding:15px 40px;border-radius:14px;box-shadow:0 5px 0 #7a2a1e}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #7a2a1e}
+#heroes{display:flex;gap:8px;width:100%}#heroes[hidden]{display:none}
+.hero{flex:1;background:#2d2633;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:inset 0 0 0 2px #4a3f50}
+.hero .hp{width:64px;height:64px}.hero .hp svg{width:100%;height:100%}
+.hero small{font-size:11px;color:var(--mute);line-height:1.2}
+.hero.lock{opacity:.45}.hero.lock .hp{filter:grayscale(1) brightness(.5)}
+.hero:not(.lock):hover{box-shadow:inset 0 0 0 2px var(--ochre)}
+.link{color:var(--mute);font-size:14px;text-decoration:underline}
+#ePt{width:130px;height:130px}#ePt svg{width:100%;height:100%}
+#eT{font-size:28px;color:var(--ochre)}
+#eX{font-size:17px;max-width:320px}
+#eS{color:#d8cfc2;font-size:15px}
+#eG{font-size:26px;letter-spacing:2px}
+#eU{color:var(--ochre)}
+#eE{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:10px}
+.sec{background:#2d2633;padding:13px 20px;border-radius:12px;font-weight:700;box-shadow:inset 0 0 0 2px #4a3f50}
+.pt .eyes{transform-box:view-box;transform-origin:60px 55px;animation:blink 6s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion:reduce){.pt .eyes,.k.low .ico{animation:none}#card,#card.fly{transition:none}}
+@media (max-height:640px){#pt{width:110px;height:110px}#txt{font-size:17px;min-height:64px}}
+</style>
+</head>
+<body>
+<main>
+<section id="menu">
+ <h1>КУПОН<br>'93</h1>
+ <p class="sub">Сім років дев'яностих. Чотири шкали. Одне рішення за раз.</p>
+ <div class="rules" aria-hidden="true">💵 👨‍👩‍👧 ❤️ ⚖️</div>
+ <p class="sub" style="font-size:15px">Тягни картку вліво чи вправо. Не дай жодній шкалі впасти до нуля.</p>
+ <div id="heroes" hidden></div>
+ <button class="big" id="playB" data-h="eng">Грати</button>
+ <p id="best" class="tip"></p>
+ <a class="link" href="./">Повна версія гри →</a>
+</section>
+
+<section id="game" hidden>
+ <div id="bars">
+  <div class="k" id="k_m" data-k="m"><span class="dot"></span><div class="ico"><div class="fill"></div><span>💵</span></div><small>Гроші</small></div>
+  <div class="k" id="k_f" data-k="f"><span class="dot"></span><div class="ico"><div class="fill"></div><span>👨‍👩‍👧</span></div><small>Сімʼя</small></div>
+  <div class="k" id="k_h" data-k="h"><span class="dot"></span><div class="ico"><div class="fill"></div><span>❤️</span></div><small>Здоровʼя</small></div>
+  <div class="k" id="k_c" data-k="c"><span class="dot"></span><div class="ico"><div class="fill"></div><span>⚖️</span></div><small>Совість</small></div>
+ </div>
+ <div id="top"><span id="date">Січень 1993</span><span>до 2000 року</span></div>
+ <div id="yr"><div id="yearbar"></div></div>
+ <div id="dream"><span>Мрія: <span id="dreamT"></span></span><span id="stars">☆☆☆☆☆</span></div>
+ <div id="stage">
+  <div id="hint" aria-live="polite"></div>
+  <div id="card" role="group" aria-label="Подія">
+   <div id="pt"></div>
+   <div id="who"></div>
+   <p id="txt"></p>
+  </div>
+  <div id="opts"><button id="optL"></button><button id="optR"></button></div>
+  <p class="tip">Крапки над шкалами показують, що зміниться</p>
+ </div>
+</section>
+
+<section id="end" hidden>
+ <div id="ePt"></div>
+ <h2 id="eT" class="ttl"></h2>
+ <p id="eX"></p>
+ <p id="eS"></p>
+ <div id="eG"></div>
+ <p id="eU"></p>
+ <div class="row"><button class="big" id="shareB">Поділитися</button><button class="sec" id="againB">Ще раз</button></div>
+ <p id="eE"></p>
+ <a class="link" href="./">Повна версія гри →</a>
+</section>
+</main>
+<script>window.G=window.G||{};</script>
+<script src="art.js"></script>
+<script src="swipe-cards.js"></script>
+<script src="swipe.js"></script>
+</body>
+</html>
