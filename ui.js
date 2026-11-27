@@ -344,6 +344,7 @@ function endWeek(){
  if(!S||S.modal||S.over||autoRun)return;const dOld=G.dateOf(Math.min(S.w,G.LAST));
  const sum=[],cashU=S.cash/S.rate;
  G.processWeek(sum,false);
+ if(S.fast&&!S.over&&S.w<=S.endW){const s2=[];G.processWeek(s2,false);s2.forEach(x=>{if(!sum.includes(x))sum.push(x)})}
  const pct=((S.rate/S.lastRate-1)*100);
  const lost=cashU-S.cash/S.rate;
  if(Math.abs(pct)>=.3)sum.unshift(`Курс: $1 = ${G.cmp(S.lastRate)} → <b>${G.cmp(S.rate)}</b> ${G.cur()} (${pct>0?'+':''}${pct.toFixed(1)}%)`+(lost>.5&&pct>0?` · ваші ${G.cur()} «схудли» на ${G.usdC(lost)}`:''));
@@ -353,7 +354,9 @@ function endWeek(){
  startWeek(sum);
 }
 function startWeek(sum){G.prepWeek(sum);hintI=0;save();render()}
-function shareText(en){const c=G.CHARS[S.ch];const md=S.mode==='daily'?`Виклик дня ${dayStr()}`:S.mode==='sprint'?'Спринт: 1993 рік':'Повна кампанія 1993–1998';return `КУПОН '93 — гра про виживання в Україні 90-х.\n${md}. Я грав за: ${c.n}, ${c.role} (${G.DIFF[S.dif].n.toLowerCase()}).\nФінал: «${en.t}». Статок ${G.usdC(en.worth)}, рахунок ${fmt(en.score)}.\nДопоміг людям: ${en.helped}${en.honor?' · «Чесний хліб»':''}.\nА ти переживеш 90-ті? https://korotycheugen-ui.github.io/kupon93/`}
+function shareText(en){const c=G.CHARS[S.ch];const md=S.mode==='daily'?`Виклик дня ${dayStr()}`:S.mode==='quick'?'1993 за 15 хвилин':S.mode==='sprint'?'Спринт: 1993 рік':'Повна кампанія 1993–1998';
+ const ra=Object.values(S.rel).reduce((a,b)=>a+b,0)/5,fam=Math.round((S.mood+ra)/2),g=G.shareGrid();
+ return `КУПОН '93 · ${md}\n${c.n}, ${c.role} — ${en.t.includes('«')?en.t:'«'+en.t+'»'}\n${g?g+'\n':''}💵 ${G.usdC(en.worth)} · 👨‍👩‍👧 ${fam} · 🤲 ${en.helped} · ${en.dirty?'🕶 '+en.dirty:'✋ чесно'}\nРахунок ${fmt(en.score)}. А ти переживеш 90-ті?\nhttps://korotycheugen-ui.github.io/kupon93/`}
 const dayStr=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`};
 const daySeed=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 function showEnd(){
@@ -366,12 +369,14 @@ function showEnd(){
  const best=meta.runs[0]&&meta.runs[0].score===en.score;
  const txt=shareText(en);
  openModal(`${G.ART.endArt(S.over,S)}<div class="wk">${S.over==='win'?(S.mode==='full'?'1 січня 1999':'1 січня 1994'):G.dateOf(Math.min(S.w,G.LAST))}${S.mode==='daily'?' · Виклик дня '+dayStr():''}</div><h2>${en.t}</h2><p class="txt">${en.x}</p>
+  <h3 class="h3">Ваш результат</h3><div class="sgrid">${esc(txt.split('\n').slice(1,-2).join('\n')).replace(/\n/g,'<br>')}</div>
+  <textarea class="share" readonly id="shareTxt" hidden>${esc(txt)}</textarea>
+  <button class="ch go" data-share>Поділитися результатом<small>Telegram, Viber, будь-куди</small></button>
+  <button class="ch" data-copy>Скопіювати текст</button>
   <div class="sum">${en.fates.map(f=>`<div>${f}</div>`).join('')}</div>
   <h3 class="h3">Що залишилось після вас</h3><div class="sum legacy">${en.legacy.map(f=>`<div>${f}</div>`).join('')}${en.honor?'<div><b>Відзнака «Чесний хліб»</b> — +20 000 до рахунку.</div>':''}</div>
   <div class="sum"><div>Статок: <b>${G.usdC(en.worth)}</b> · статус «${G.RANKS[S.rank][1]}»</div><div>Рахунок: <b>${fmt(en.score)}</b>${best?' — <b>новий рекорд!</b>':''}</div><div>Справ: ${G.nBiz()} · зв'язків: ${S.ties} · завдань: ${S.st.goals} · поїздок: ${S.st.trips}</div><div>Ділова ${S.repB} · кримінальна ${S.repC} · порядність ${S.repH} · освіта дітей ${S.edu}</div><div>Досягнень: ${Object.keys(meta.ach).length} з ${G.ACH.length}</div></div>
   <h3 class="h3">Ваш фінансовий профіль</h3><div class="bon">${G.profile().map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join('')}</div>
-  <textarea class="share" readonly id="shareTxt">${esc(txt)}</textarea>
-  <button class="ch" data-copy>Скопіювати результат, щоб поділитися</button>
   <a class="ch fb" href="${fbUrl(en)}" target="_blank" rel="noopener">Відгук автору<small>2 хвилини — і гра стане кращою</small></a>
   <button class="ch go" data-menu>Головне меню</button>`);
  S=null;
@@ -432,9 +437,9 @@ function menu(){
   <p>Україна, 1993–1998. Гіперінфляція, рекет, піраміди, гривня, криза. Шість років, щоб вижити — і, можливо, стати олігархом.</p>
   <div class="rate0" id="r0">$1 = 650 крб</div><p style="font-size:13px">так виглядав курс купона протягом 1993 року</p>
   ${!(sv&&sv.v===4&&!sv.over)&&!meta.runs.length?`<button class="ch go big2" data-quick>Грати зараз<small>2 дотики — і ви в 1993-му</small></button>`:''}
-  ${sv&&sv.v===4&&!sv.over?`<button class="ch go" data-cont>Продовжити · ${G.CHARS[sv.ch].n}, ${G.yearOf(sv.w)}${sv.mode==='daily'?' (виклик дня)':sv.mode==='sprint'?' (спринт)':''}</button>`:''}
+  ${sv&&sv.v===4&&!sv.over?`<button class="ch go" data-cont>Продовжити · ${G.CHARS[sv.ch].n}, ${G.yearOf(sv.w)}${sv.mode==='daily'?' (виклик дня)':sv.mode==='quick'?' (15 хвилин)':sv.mode==='sprint'?' (спринт)':''}</button>`:''}
   <button class="ch ${sv||!meta.runs.length?'':'go'}" data-new>${meta.runs.length?'Нова гра':'Нова гра з налаштуваннями'}</button>
-  <button class="ch daily" data-daily>Виклик дня · ${dayStr()}<small>один рік, однаковий для всіх — порівняйте рахунок з друзями${meta.daily&&meta.daily[dayStr()]?` · ваш рекорд сьогодні: ${fmt(meta.daily[dayStr()])}`:''}</small></button>
+  <button class="ch daily" data-daily>Виклик дня · ${dayStr()}<small>15 хвилин, однаковий день для всіх — порівняйте результат з друзями${meta.daily&&meta.daily[dayStr()]?` · ваш рекорд сьогодні: ${fmt(meta.daily[dayStr()])}`:''}</small></button>
   <div class="mrow2"><button class="ch" data-achs>Досягнення · ${n}/${G.ACH.length}</button><button class="ch" data-recs>Рекорди</button></div>
   <div class="mrow2"><button class="ch" data-help>Як грати</button><button class="ch" data-mgmenu>Міні-ігри</button></div>
   <a class="ch fb" href="${fbUrl()}" target="_blank" rel="noopener">Відгук автору<small>що сподобалось, що заплутало, де ви кинули гру</small></a>
@@ -442,11 +447,11 @@ function menu(){
  const el=$('#r0');if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent='$1 = 650 → 32 000 крб';return}
  const t0=performance.now();(function tick(t){if(!document.getElementById('r0'))return;const k=Math.min(1,(t-t0)/3200);el.textContent=`$1 = ${fmt(650*Math.pow(50,k))} крб`;if(k<1)requestAnimationFrame(tick)})(t0);
 }
-let pickCh='eng',pickDif=1,pickMode='full',pickLook=0,pickStory=false,pickKids=false;
+let qMode='quick',pickCh='eng',pickDif=1,pickMode='full',pickLook=0,pickStory=false,pickKids=false;
 function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;G.tab='acts';prev={};startWeek([])}
 function quickSel(){
- openModal(`<div class="wk">Швидкий старт</div><h2>Хто ви в 1993-му?</h2><p class="txt">Україна, гіперінфляція. Мета — провести сім'ю до 1999 року. Купони тануть щотижня, тож думайте швидко.</p>
-  <div class="qch">${Object.keys(G.CHARS).map(k=>`<button class="qc" data-qch="${k}"><i class="av">${G.ART.portrait(k,1)}</i><b>${G.CHARS[k].n}</b><small>${G.CHARS[k].role}</small></button>`).join('')}</div>
+ openModal(`<div class="wk">Швидкий старт</div><h2>Хто ви в 1993-му?</h2><p class="txt">${qMode==='quick'?`Україна, гіперінфляція. Мета — пережити 1993 рік: 26 ходів, кожен — два тижні. Купони тануть, тож думайте швидко.`:`Україна, гіперінфляція. Мета — провести сім'ю до 1999 року. Купони тануть щотижня, тож думайте швидко.`}</p>
+  <div class="chips qmode"><button class="chip ${qMode==='quick'?'on':''}" data-qm="quick">15 хвилин · 1993</button><button class="chip ${qMode==='full'?'on':''}" data-qm="full">Уся історія · 1993–1998</button></div><div class="qch">${Object.keys(G.CHARS).map(k=>`<button class="qc" data-qch="${k}"><i class="av">${G.ART.portrait(k,1)}</i><b>${G.CHARS[k].n}</b><small>${G.CHARS[k].role}</small></button>`).join('')}</div>
   <button class="ch" data-menu>Назад</button>`,'start')}
 function charSel(){
  openModal(`<div class="wk">Нова гра</div><h2>Хто ви в 1993-му?</h2>
@@ -454,14 +459,14 @@ function charSel(){
   <h3 class="h3">Складність</h3><div class="difs">${G.DIFF.map((d,i)=>`<button class="chc ${i===pickDif?'on':''}" data-dif="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('')}</div>
   <h3 class="h3">Образ</h3><div class="difs">${G.LOOKS.map((l,i)=>`<button class="chc ${i===pickLook?'on':''}" data-look="${i}"><b>${l.n}</b><small>${l.d}</small></button>`).join('')}</div>
   <h3 class="h3">Режим</h3><div class="difs two"><button class="chc ${pickStory&&!pickKids?'on':''}" data-story="1"><b>«Історія»</b><small>Без програшу: сюжет, стосунки й справи без стресу</small></button><button class="chc ${pickKids?'on':''}" data-kidsm="1"><b>Сімейний</b><small>Для дітей і підлітків: без бандитів, алкоголю й ставок; не можна програти</small></button></div>
-  <h3 class="h3">Тривалість</h3><div class="difs two"><button class="chc ${pickMode==='full'?'on':''}" data-mode="full"><b>Повна кампанія</b><small>1993–1998, 312 тижнів, усі сюжети й фінали</small></button><button class="chc ${pickMode==='sprint'?'on':''}" data-mode="sprint"><b>Спринт</b><small>Лише 1993 рік — 52 тижні, хвилин на 30</small></button></div>
+  <h3 class="h3">Тривалість</h3><div class="difs two"><button class="chc ${pickMode==='quick'?'on':''}" data-mode="quick"><b>15 хвилин</b><small>1993 рік за 26 ходів: кожен хід — два тижні</small></button><button class="chc ${pickMode==='full'?'on':''}" data-mode="full"><b>Повна кампанія</b><small>1993–1998, 312 тижнів, усі сюжети й фінали</small></button><button class="chc ${pickMode==='sprint'?'on':''}" data-mode="sprint"><b>Спринт</b><small>Лише 1993 рік — 52 тижні, хвилин на 30</small></button></div>
   <button class="ch go" data-start>Почати</button><button class="ch" data-menu>Назад</button>`,'start');
 }
 function achList(){
  openModal(`<div class="wk">Відкрито ${Object.keys(meta.ach).length} з ${G.ACH.length}</div><h2>Досягнення</h2><div class="achs">${G.ACH.map(a=>a[4]&&!meta.ach[a[0]]?`<div class="secret"><b>???</b><small>Секретне досягнення</small></div>`:`<div class="${meta.ach[a[0]]?'on':''}"><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><button class="ch go" data-back>Назад</button>`,S?'':'start');
 }
 function recs(){
- openModal(`<h2>Рекорди</h2><div class="sum">${meta.runs.length?meta.runs.map((r,i)=>`<div>${i+1}. <b>${fmt(r.score)}</b> · ${r.m==='daily'?'виклик дня · ':r.m==='sprint'?'спринт · ':''}${G.CHARS[r.ch].n} · ${r.t} · ${G.usdC(r.worth)} · ${G.DIFF[r.dif].n.toLowerCase()} · до ${r.y}</div>`).join(''):'Ще немає завершених ігор.'}</div><button class="ch go" data-back>Назад</button>`,'start');
+ openModal(`<h2>Рекорди</h2><div class="sum">${meta.runs.length?meta.runs.map((r,i)=>`<div>${i+1}. <b>${fmt(r.score)}</b> · ${r.m==='daily'?'виклик дня · ':r.m==='quick'?'15 хв · ':r.m==='sprint'?'спринт · ':''}${G.CHARS[r.ch].n} · ${r.t} · ${G.usdC(r.worth)} · ${G.DIFF[r.dif].n.toLowerCase()} · до ${r.y}</div>`).join(''):'Ще немає завершених ігор.'}</div><button class="ch go" data-back>Назад</button>`,'start');
 }
 
 /* ---------- НАВЧАННЯ І ДОВІДКА ---------- */
@@ -635,7 +640,8 @@ document.addEventListener('click',e=>{
  const inf=e.target.closest('[data-info]');if(inf&&S&&!S.modal&&!e.target.closest('button')){showInfo(inf.dataset.info);return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.quick!=null)return quickSel();
- if(d.qch){pickCh=d.qch;pickDif=1;pickMode='full';pickStory=false;pickKids=false;meta.introSeen=1;meta.tutCore=1;saveMeta();return newGame()}
+ if(d.qm){qMode=d.qm;return quickSel()}
+ if(d.qch){pickCh=d.qch;pickDif=1;pickMode=qMode;pickStory=false;pickKids=false;meta.introSeen=1;meta.tutCore=1;saveMeta();return newGame()}
  if(d.new!=null)return charSel();
  if(d.pickch){pickCh=d.pickch;return charSel()}
  if(d.dif!=null){pickDif=+d.dif;return charSel()}
@@ -655,6 +661,7 @@ document.addEventListener('click',e=>{
  if(d.achs!=null)return achList();
  if(d.recs!=null)return recs();
  if(d.help!=null)return help();
+ if(d.share!=null){const t=$('#shareTxt').value;if(navigator.share){navigator.share({text:t}).catch(()=>{});return}try{navigator.clipboard.writeText(t).then(()=>{b.innerHTML='Скопійовано — вставте в Telegram'})}catch(err){}return}
  if(d.copy!=null){const t=$('#shareTxt');try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='Скопійовано!'},()=>{t.select();b.textContent='Виділено — скопіюйте вручну'})}catch(err){t.select()}return}
  if(d.back!=null){if(S){render();if(!S.modal)closeModal()}else menu();return}
  if(!S)return;

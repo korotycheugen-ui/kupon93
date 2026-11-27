@@ -195,3 +195,20 @@ G.ending=()=>{const s=G.get(),en=oe();const L=G.LEGACY.filter(l=>s.legacy&&s.leg
  if(L.length>=3&&s.over==='win')en.legacy.push(`Ваше ім'я місто пам'ятатиме довше, ніж ваш статок.`);
  return en};
 })();
+/* ===== Режим «15 хвилин» і сітка результату для шерингу ===== */
+(function(){const G=(typeof window!=='undefined'?window:globalThis).G;
+const of=G.fresh;G.fresh=(...a)=>{const s=of(...a);s.fast=(s.mode==='quick'||s.mode==='daily')?1:0;s.st.grid=[];s.st.ygrid=[];return s};
+const mon=w=>G.dateOf(Math.min(w,G.LAST)).split(' ')[1];
+const sq=(s,w0,m0)=>{const w=G.worth(),r=(w-w0)/Math.max(40,Math.abs(w0));return (r<-.05||s.mood<30||s.hp<30)?'🟥':(r>.05&&s.mood>=50)?'🟩':'🟨'};
+G.gridSq=sq;
+const opw=G.processWeek;
+G.processWeek=(sum,away)=>{const s=G.get();s.st.grid=s.st.grid||[];s.st.ygrid=s.st.ygrid||[];
+ if(s.st.mk==null){s.st.mk=mon(s.w);s.st.mw0=G.worth();s.st.yk=G.yearOf(s.w);s.st.yw0=G.worth()}
+ opw(sum,away);
+ if(s.over)return;
+ const m=mon(s.w);if(m!==s.st.mk){s.st.grid.push(sq(s,s.st.mw0));s.st.mk=m;s.st.mw0=G.worth()}
+ const y=G.yearOf(Math.min(s.w,G.LAST));if(y!==s.st.yk||s.w>s.endW){s.st.ygrid.push(sq(s,s.st.yw0));s.st.yk=y;s.st.yw0=G.worth()}};
+G.shareGrid=()=>{const s=G.get();if(!s)return '';const g=(s.mode==='full'?s.st.ygrid:s.st.grid)||[];const all=g.slice();
+ if(s.mode!=='full'&&s.st.mw0!=null&&all.length<12)all.push(sq(s,s.st.mw0));
+ const rows=[];for(let i=0;i<all.length;i+=6)rows.push(all.slice(i,i+6).join(''));return rows.join('\n')};
+})();
