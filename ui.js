@@ -6,7 +6,7 @@ const SAVE='kupon93_v4',META='kupon93_meta';
 let S=null,prev={},qty=1,exAmt={buy:'',sell:''},hintI=0,autoRun=null,quiet=false;
 G.tab='acts';
 let AC=null;
-const sfx=type=>{if(meta.mute||quiet)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+const sfx=type=>{if(meta.mute||quiet)return;try{if(navigator.vibrate){const v={bad:40,coin:8,fan:[20,40,20]}[type];if(v)navigator.vibrate(v)}}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
  const tone=(f,d,st,tp,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=tp||'square';o.frequency.setValueAtTime(f,t+(st||0));g.gain.setValueAtTime(v||.035,t+(st||0));g.gain.exponentialRampToValueAtTime(.0001,t+(st||0)+d);o.connect(g);g.connect(AC.destination);o.start(t+(st||0));o.stop(t+(st||0)+d+.03)};
  const noise=(d,v)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start(t)};
  ({click:()=>tone(520,.04,0,'square',.018),coin:()=>{tone(988,.07,0,'square',.03);tone(1319,.16,.06,'square',.03)},
@@ -59,7 +59,7 @@ function scene(){
  <rect width="400" height="150" fill="url(#sk)"/><rect x="0" y="60" width="70" height="60" fill="#6f7a86" opacity=".45"/><rect x="330" y="40" width="80" height="80" fill="#6f7a86" opacity=".4"/>
  ${bill}<rect x="118" y="14" width="184" height="106" fill="url(#bd)"/><rect x="118" y="14" width="184" height="3" fill="#cfcbc3"/><rect x="296" y="14" width="6" height="106" fill="#000" opacity=".15"/>
  ${win}${sat}<rect x="200" y="108" width="20" height="12" fill="#3a2f25"/><rect y="118" width="400" height="32" fill="${ground}"/><rect y="118" width="400" height="2" fill="#000" opacity=".12"/>
- ${tree(108,26)}${tree(316,22)}${kiosk}${video}${cafe}${car}${gas}${sign}${snow}</svg>`;
+ <rect x="300" y="10" width="7" height="30" fill="#6f7a86" opacity=".8"/>${G.ART.smoke(303,8,'#e6e4de')}${tree(108,26)}${tree(316,22)}${kiosk}${video}${cafe}${car}${gas}${sign}${snow}</svg>`;
 }
 
 /* ---------- ГОЛОВНИЙ ЕКРАН ---------- */
@@ -86,7 +86,7 @@ function hud(pct){
  ${g0?`<button class="goalline" data-more><span><b>Завдання ${gdone}/${S.goals.length}</b> · ${G.goalText(g0)}</span><em>${g0.dl-S.w<=1?'останній тиждень':'ще '+(g0.dl-S.w)+' тиж'}</em></button>`:''}
  <button class="morebtn" data-more aria-expanded="${!!meta.more}">${meta.more?'Сховати показники ▴':'Усі показники, репутація, завдання ▾'}</button>`;
 }
-let meltW=0;
+let meltW=0,lastLiq=null;
 const mini=(n,v,bad,k)=>`<div class="mini" data-info="${k}"><small>${n}</small><div class="bar${bad?' bad':''}"><i style="width:${v}%"></i></div><b>${v}</b></div>`;
 function render(){
  if(!S)return;
@@ -99,6 +99,7 @@ function render(){
  $('#hint').hidden=!H.length;if(H.length){hintI%=H.length;$('#hint').innerHTML=`<b>Порада</b><span>${H[hintI]}</span>${H.length>1?`<button class="lnk" data-hintnext>ще ${H.length-1}</button>`:''}`}
  const winter=G.season(w)==='winter',mx=G.maxEn();
  $('#hud').innerHTML=hud(pct);
+ {const liq=S.usd+S.cash/S.rate,el=document.querySelector('.ga-money .gl b');if(el&&lastLiq!=null&&Math.abs(liq-lastLiq)>=.5&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const a=lastLiq,t0=performance.now();el.classList.add(liq>a?'up':'dn');(function tk(t){const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);if(!el.isConnected)return;el.textContent=G.usdC(a+(liq-a)*e);if(k<1)requestAnimationFrame(tk);else el.classList.remove('up','dn')})(t0)}lastLiq=liq}
  $('#more').hidden=!meta.more;
  const vals={cash:S.cash,usd:S.usd,food:S.food,fuel:S.fuel,hp:S.hp,mood:S.mood,heat:S.heat,ties:S.ties};
  const tier=G.TIERS[G.tier(S.ties)][1];
@@ -138,6 +139,7 @@ function nowList(){const L=[],y=G.yearOf(S.w),ra=Object.values(S.rel).reduce((a,
  if(S.orders.some(o=>S.inv[o.g]>=o.q))add(`Виконати замовлення`,`товар уже є — клієнт заплатить більше`,'data-t="biz"');
  if(y<1996&&S.cash/S.rate>25)add(`Обміняти купони на долари`,`купони тануть щотижня`,'data-t="money"');
  for(const k in G.BIZ){const nx=G.bizNext(k);if(nx&&!nx.why&&S.usd>=nx.c*1.1&&S.usd>150){add(`Відкрити «${nx.L.n}»`,`вистачає грошей — це щотижневий дохід`,'data-t="biz"');break}}
+ {const la=G.legacyAvail?G.legacyAvail().filter(l=>!(S.legacy&&S.legacy[l.id])&&S.usd>=l.c*1.3):[];if(la.length&&G.yearOf(S.w)>=1996)add(`Справа життя: ${la[0].n}`,`вистачає грошей — це лишиться після вас`,'data-t="family"')}
  if(can('sig'))add(`${G.SIG[S.ch][0]} ★`,`ваша фірмова дія, раз на пів року`,'data-act="sig"');
  if(G.nBiz()&&can('manage')&&!S.manage)add(`Об'їхати свої точки`,`дохід справ ×1,25 цього тижня`,'data-act="manage"');
  const ca=G.CHARS[S.ch].act;if(ca&&can(ca))add(G.ACTS.find(x=>x.id===ca).n(),`ваш власний заробіток`,`data-act="${ca}"`);
@@ -269,7 +271,9 @@ function pFamily(){
  const sumFx=[fx.mood&&`настрій +${fx.mood}`,fx.hp&&`здоров'я +${fx.hp}`,fx.edu&&`освіта +${fx.edu}`,fx.en&&`сили +${fx.en}`,fx.heat&&`увага ${fx.heat}`].filter(Boolean).join(', ');
  const rel=`<div class="rels">${Object.keys(S.rel).map(k=>`<div class="relr"><i class="av sm">${G.ART.portrait(k==='sp'?(G.CHARS[S.ch].g==='f'?'spM':'spF'):k==='fr'?(G.CHARS[S.ch].g==='f'?'frF':'frM'):k,S.rel[k]>=60?1:S.rel[k]>=30?0:-1)}</i><div><b>${G.relName(k)}</b><small>${G.relFx(k)}</small></div><div class="bar${S.rel[k]<35?' bad':''}"><i style="width:${S.rel[k]}%"></i></div><b class="mono">${S.rel[k]}</b>${btn(`data-talk="${k}"`,'Провести час','',S.en<1||(S.talkW&&S.talkW[k]===S.w))}</div>`).join('')}</div>`;
  const dec=Object.keys(G.DECOR).map(k=>`<div class="chips"><span>${{wall:'Шпалери',cur:'Вікно',rug:'Килим',fl:'Квіти'}[k]}:</span>${G.DECOR[k].map((n,i)=>`<button class="chip ${S.decor[k]===i?'on':''}" data-decor="${k},${i}">${n}</button>`).join('')}</div>`).join('');
- return sec(`Ваша оселя${S.city&&S.city!=='home'?' · '+G.cityR().n:''}`,`Квартира змінюється з кожною покупкою. Облаштуйте її на свій смак — раз на тиждень це піднімає настрій.${S.look!=null?` Ваш стиль: ${G.LOOKS[S.look].n.toLowerCase()}.`:''}`,`<div class="home">${homeSVG()}</div>`+dec)+sec(`Сім'я`,c.perk,fam)+sec('Стосунки','Кожен у сім\'ї пам\'ятає ваші рішення. Час разом (1 сила) зміцнює стосунки, а високі стосунки дають реальні бонуси.',rel)+sec('Що дають ваші показники','Кожен показник реально змінює гру — прокачуйте те, що потрібно вашій стратегії.',bon)+sec('Ризики','Жоден показник сам не закінчує гру. Програти можна лише так: двічі довести здоров\'я або настрій сім\'ї до нуля, або сісти після другого обшуку.',`<div class="bon">${G.risks().map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join('')}</div>`)+
+ const LA=G.legacyAvail?G.legacyAvail():[];
+ const leg=LA.length?sec('Справи життя',`Гроші, які лишаться після вас у людях. Статок понад $100 тис. мало важить у фінальному рахунку, а кожна справа життя — у півтора раза більше, ніж коштує, і вона стане рядком у фіналі.`,LA.map(l=>row(`${l.n}${S.legacy&&S.legacy[l.id]?' <span class="lv">зроблено</span>':''}`,`${l.d} · ${G.usdC(l.c)}`,S.legacy&&S.legacy[l.id]?'':btn(`data-leg="${l.id}"`,`Зробити · ${G.usd(l.c)}`,'pri',S.usd<l.c))).join(''),'legacy'):'';
+ return leg+sec(`Ваша оселя${S.city&&S.city!=='home'?' · '+G.cityR().n:''}`,`Квартира змінюється з кожною покупкою. Облаштуйте її на свій смак — раз на тиждень це піднімає настрій.${S.look!=null?` Ваш стиль: ${G.LOOKS[S.look].n.toLowerCase()}.`:''}`,`<div class="home">${homeSVG()}</div>`+dec)+sec(`Сім'я`,c.perk,fam)+sec('Стосунки','Кожен у сім\'ї пам\'ятає ваші рішення. Час разом (1 сила) зміцнює стосунки, а високі стосунки дають реальні бонуси.',rel)+sec('Що дають ваші показники','Кожен показник реально змінює гру — прокачуйте те, що потрібно вашій стратегії.',bon)+sec('Ризики','Жоден показник сам не закінчує гру. Програти можна лише так: двічі довести здоров\'я або настрій сім\'ї до нуля, або сісти після другого обшуку.',`<div class="bon">${G.risks().map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join('')}</div>`)+
   sec('Сили',`Зараз максимум ${G.maxEn()} на тиждень. Більше сил дають: пральна машина, посудомийка, мобільний, авто, помічник, високий настрій і статус «Ларьочник», «Бізнесмен», «Магнат».`,help)+
   sec('Дім і речі',`Щотижневий ефект усіх речей: ${sumFx||'поки нічого'}. Кожну лінію можна прокачувати.`,items);
 }
@@ -333,8 +337,11 @@ function choose(i){
  if(S.over){S.modal=null;showEnd();return}
  m.res=r;m.dl=deltas(b,snap());sfx(snap().usd>=b.usd&&S.hp>=b.hp&&S.mood>=b.mood?'good':'bad');save();render();
 }
+function calFlip(d0,d1){const el=$('#flip');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const pg=(d,cls)=>{const p=d.split(' ');return `<div class="cpg ${cls}"><div class="mh">${(p[1]||'').toUpperCase()}</div><div class="dd">${p[0]}</div><div class="yy">${p[2]||''} рік</div></div>`};
+ el.innerHTML=`<div class="cal">${pg(d1,'new')}${pg(d0,'old')}</div>`;el.hidden=false;clearTimeout(calFlip.t);calFlip.t=setTimeout(()=>{el.hidden=true},950)}
 function endWeek(){
- if(!S||S.modal||S.over||autoRun)return;
+ if(!S||S.modal||S.over||autoRun)return;const dOld=G.dateOf(Math.min(S.w,G.LAST));
  const sum=[],cashU=S.cash/S.rate;
  G.processWeek(sum,false);
  const pct=((S.rate/S.lastRate-1)*100);
@@ -342,6 +349,7 @@ function endWeek(){
  if(Math.abs(pct)>=.3)sum.unshift(`Курс: $1 = ${G.cmp(S.lastRate)} → <b>${G.cmp(S.rate)}</b> ${G.cur()} (${pct>0?'+':''}${pct.toFixed(1)}%)`+(lost>.5&&pct>0?` · ваші ${G.cur()} «схудли» на ${G.usdC(lost)}`:''));
  checkAch();
  if(S.over){showEnd();return}
+ calFlip(dOld,G.dateOf(Math.min(S.w,G.LAST)));
  startWeek(sum);
 }
 function startWeek(sum){G.prepWeek(sum);hintI=0;save();render()}
@@ -691,6 +699,7 @@ document.addEventListener('click',e=>{
  if(d.buy)return res(G.buyBiz(d.buy),before);
  if(d.sell)return res(G.sellBiz(d.sell),before);
  if(d.item)return res(G.buyItem(d.item),before);
+ if(d.leg){sfx('fan');return res(G.legacyBuy(d.leg),before)}
  if(d.pyr){const[k,op]=d.pyr.split(',');return res(G.pyrOp(k,op),before)}
  if(d.bank){const[op,u]=d.bank.split(',');return res(G.bankOp(op,u==='all'?'all':+u),before)}
  if(d.ovdp)return res(G.ovdpOp(d.ovdp),before);

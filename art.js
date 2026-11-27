@@ -43,9 +43,21 @@ const cloth=(st,c,c2)=>{const base=`<path d="M12 120 Q14 94 40 87 L52 84 L68 84 
 const mouth=(m,f)=>m>0?`<path d="M52 69 Q60 ${f?75:76} 68 69" stroke="#7a3b2e" stroke-width="2.2" fill="${m>1?'#fff':'none'}" stroke-linecap="round"/>`
  :m<0?`<path d="M53 73 Q60 68 67 73" stroke="#7a3b2e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
  :`<path d="M54 71 L66 71" stroke="#7a3b2e" stroke-width="2.2" stroke-linecap="round"/>`;
+const OL='stroke="#2b2128" stroke-width="1.7" stroke-linejoin="round"';
+const FACE={round:f=>`M40 52 Q40 ${f?82:84} 60 ${f?86:87} Q80 ${f?82:84} 80 52 Q80 30 60 30 Q40 30 40 52Z`,
+ long:()=>`M42 50 Q41 86 60 91 Q79 86 78 50 Q78 28 60 28 Q42 28 42 50Z`,
+ square:()=>`M39 50 L40 76 Q45 89 60 89 Q75 89 80 76 L81 50 Q81 29 60 29 Q39 29 39 50Z`,
+ heart:()=>`M40 50 Q41 76 60 87 Q79 76 80 50 Q80 30 60 30 Q40 30 40 50Z`,
+ wide:()=>`M37 54 Q38 84 60 87 Q82 84 83 54 Q82 31 60 31 Q38 31 37 54Z`};
+const NOSE={s:sh=>`<path d="M60 57 L58 63 Q60 65 62 63" stroke="${sh}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`,
+ m:sh=>`<path d="M60 55 L57 64 Q60 66 63 64" stroke="${sh}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+ b:sh=>`<path d="M60 53 Q56 62 55 64 Q60 68 65 64 Q64 62 61 56" stroke="${sh}" stroke-width="1.8" fill="${sh}" fill-opacity=".35" stroke-linecap="round"/>`,
+ h:sh=>`<path d="M58 53 Q64 58 64 63 Q61 66 57 64" stroke="${sh}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`};
 A.face=(p,mood)=>{const id='pf'+(uid++),m=mood==null?1:mood,sk=SK[p.sk||'a'],sh=SH[p.sk||'a'];
- const brow=m<0?`<path d="M45 47 L54 49 M75 47 L66 49" stroke="${p.bc||p.hc}" stroke-width="2.6" stroke-linecap="round"/>`:`<path d="M45 47 Q49 45 54 47 M66 47 Q71 45 75 47" stroke="${p.bc||p.hc}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
- const eyes=p.f?`<ellipse cx="50" cy="55" rx="2.6" ry="3.2" fill="#2a2230"/><ellipse cx="70" cy="55" rx="2.6" ry="3.2" fill="#2a2230"/><path d="M46 53 L44 51 M74 53 L76 51" stroke="#2a2230" stroke-width="1.4"/>`:`<ellipse cx="50" cy="55" rx="2.4" ry="2.8" fill="#2a2230"/><ellipse cx="70" cy="55" rx="2.4" ry="2.8" fill="#2a2230"/>`;
+ const bw=p.bw||2.6,brow=m<0?`<path d="M45 47 L54 49 M75 47 L66 49" stroke="${p.bc||p.hc}" stroke-width="${bw}" stroke-linecap="round"/>`:`<path d="M45 47 Q49 45 54 47 M66 47 Q71 45 75 47" stroke="${p.bc||p.hc}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
+ const ey=p.ey||'dot',dl=(uid*1.7%5).toFixed(1);
+ const eye=x=>ey==='almond'?`<path d="M${x-4.5} 55 Q${x} 50.5 ${x+4.5} 55 Q${x} 58.5 ${x-4.5} 55Z" fill="#fff"/><circle cx="${x}" cy="55" r="2.3" fill="#2a2230"/>`:ey==='narrow'?`<path d="M${x-4} 55.5 Q${x} 53 ${x+4} 55.5" stroke="#2a2230" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="55" rx="${p.f?2.6:2.4}" ry="${p.f?3.2:2.8}" fill="#2a2230"/><circle cx="${x+.9}" cy="54" r=".8" fill="#fff"/>`;
+ const eyes=`<g class="eyes" style="animation-delay:-${dl}s">${eye(50)}${eye(70)}${p.f&&ey!=='narrow'?`<path d="M46 53 L44 51 M74 53 L76 51" stroke="#2a2230" stroke-width="1.4"/>`:''}${p.bags?`<path d="M46 60 Q50 62 54 60 M66 60 Q70 62 74 60" stroke="${sh}" stroke-width="1.2" fill="none"/>`:''}</g>`;
  let acc='';const a=p.acc||[];
  if(a.includes('stache'))acc+=`<path d="M49 66 Q60 61 71 66 Q66 69 60 67 Q54 69 49 66Z" fill="${p.mc||p.hc}"/>`;
  if(a.includes('glasses'))acc+=`<g fill="none" stroke="#3a3438" stroke-width="1.8"><rect x="42" y="50" width="15" height="11" rx="4"/><rect x="63" y="50" width="15" height="11" rx="4"/><path d="M57 55 L63 55"/></g>`;
@@ -58,45 +70,47 @@ A.face=(p,mood)=>{const id='pf'+(uid++),m=mood==null?1:mood,sk=SK[p.sk||'a'],sh=
  if(a.includes('chain'))acc+=`<path d="M48 88 Q60 98 72 88" stroke="#e0b030" stroke-width="2" fill="none"/>`;
  if(a.includes('blush'))acc+=`<circle cx="45" cy="64" r="4" fill="#e88" opacity=".35"/><circle cx="75" cy="64" r="4" fill="#e88" opacity=".35"/>`;
  if(a.includes('stubble'))acc+=`<path d="M42 66 Q60 90 78 66 Q76 80 60 84 Q44 80 42 66Z" fill="#3a3038" opacity=".18"/>`;
+ if(a.includes('freck'))acc+=`<g fill="#b0704a" opacity=".55"><circle cx="46" cy="63" r=".9"/><circle cx="49" cy="65" r=".9"/><circle cx="44" cy="66" r=".9"/><circle cx="74" cy="63" r=".9"/><circle cx="71" cy="65" r=".9"/><circle cx="76" cy="66" r=".9"/></g>`;
+ if(a.includes('mole'))acc+=`<circle cx="70" cy="70" r="1.2" fill="#5a3a2a"/>`;
  if(a.includes('pen'))acc+=`<rect x="28" y="96" width="2.4" height="10" fill="#2a4f7a"/>`;
  return `<svg viewBox="0 0 120 120" class="pt" role="img" aria-label="${p.n||''}"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${id})">
  <rect width="120" height="120" fill="${p.bg||'#5b3c8c'}"/><circle cx="60" cy="60" r="44" fill="#fff" opacity=".08"/>
- ${p.back||''}${cloth(p.cl,p.cc,p.cc2)}<path d="M51 74 L51 88 Q60 94 69 88 L69 74Z" fill="${sh}"/>
- ${p.h==='big90'||p.h==='bob'||p.h==='pony'||p.h==='perm'?hair(p.h,p.hc):''}
- <ellipse cx="38" cy="58" rx="4" ry="6" fill="${sh}"/><ellipse cx="82" cy="58" rx="4" ry="6" fill="${sh}"/>
- <path d="M40 52 Q40 ${p.f?82:84} 60 ${p.f?86:87} Q80 ${p.f?82:84} 80 52 Q80 30 60 30 Q40 30 40 52Z" fill="${sk}"/>
+ ${p.back||''}<g ${OL}>${cloth(p.cl,p.cc,p.cc2)}</g><path d="M51 74 L51 88 Q60 94 69 88 L69 74Z" fill="${sh}" ${OL}/>
+ ${p.h==='big90'||p.h==='bob'||p.h==='pony'||p.h==='perm'?`<g ${OL}>${hair(p.h,p.hc)}</g>`:''}
+ <ellipse cx="38" cy="58" rx="4" ry="6" fill="${sh}" ${OL}/><ellipse cx="82" cy="58" rx="4" ry="6" fill="${sh}" ${OL}/>
+ <path d="${(FACE[p.fs]||FACE.round)(p.f)}" fill="${sk}" ${OL}/>
  ${p.age?`<path d="M44 74 Q60 88 76 74" stroke="${sh}" stroke-width="1.2" fill="none"/>`:''}
- <path d="M60 56 L57 64 Q60 66 63 64" stroke="${sh}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ ${(NOSE[p.ns]||NOSE.m)(sh)}
  ${eyes}${brow}${mouth(m,p.f)}${acc}
- ${p.h!=='big90'&&p.h!=='bob'&&p.h!=='pony'&&p.h!=='perm'?hair(p.h,p.hc):p.h==='big90'?`<path d="M44 42 Q56 30 76 38 Q66 34 60 34 Q50 34 44 42Z" fill="${p.hc}"/>`:''}
+ ${p.h!=='big90'&&p.h!=='bob'&&p.h!=='pony'&&p.h!=='perm'?`<g ${OL}>${hair(p.h,p.hc)}</g>`:p.h==='big90'?`<path d="M44 42 Q56 30 76 38 Q66 34 60 34 Q50 34 44 42Z" fill="${p.hc}"/>`:''}
  ${p.h==='bob'?`<path d="M40 54 Q38 29 60 29 Q82 29 80 54 Q78 42 70 40 Q60 46 44 41 Q41 46 40 54Z" fill="${p.hc}"/><path d="M37 50 Q36 64 40 72 L42 56Z M83 50 Q84 64 80 72 L78 56Z" fill="${p.hc}"/>`:p.h==='pony'?`<path d="M40 54 Q39 30 60 29 Q81 30 80 50 Q72 36 56 40 Q46 42 40 54Z" fill="${p.hc}"/>`:''}
- ${hat(p.hat,p.htc)}</g></svg>`};
+ <g ${OL}>${hat(p.hat,p.htc)}</g></g><circle cx="60" cy="60" r="58.5" fill="none" stroke="#2b2128" stroke-width="3"/></svg>`};
 
 A.P={
- eng:{n:`Микола`,sk:'b',h:'grey',hc:'#8b8580',bc:'#5f5953',acc:['stache','lines','pen'],mc:'#6f6863',cl:'overall',cc:'#4a6f99',cc2:'#3c5c82',bg:'#2f5d8a',age:1},
- tch:{n:`Ірина`,f:1,sk:'d',h:'bun',hc:'#5b3a26',acc:['glasses','beads','lips'],cl:'cardigan',cc:'#8a4a6b',cc2:'#f3efe6',bg:'#b8860b'},
- box:{n:`Віталій`,sk:'b',h:'shaved',hc:'#3a2f2a',acc:['scar','nose2','stubble'],cl:'track',cc:'#24408f',cc2:'#1a2f6b',bg:'#c8231a'},
- frm:{n:`Петро`,sk:'c',h:'short',hc:'#6b4a2e',acc:['stache','lines'],mc:'#5a3c22',cl:'vatnik',cc:'#5d6b45',cc2:'#3e4a2c',bg:'#7a9a3a',hat:'cap',htc:'#4a4f58',age:1},
- cop:{n:`Олег`,sk:'a',h:'slick',hc:'#2a2422',acc:['chain'],cl:'leather',cc:'#2b2b30',cc2:'#a3243a',bg:'#5b3c8c'},
- gal:{n:`Галина`,f:1,sk:'a',h:'perm',hc:'#8a3f22',acc:['ear','lips','blush'],cl:'puffer',cc:'#b44a2f',cc2:'#e8d9c4',bg:'#1f7a7a'},
- nat:{n:`Наталя`,f:1,sk:'d',h:'bob',hc:'#2e2626',acc:['lips','ear'],cl:'blazer',cc:'#3c4a5e',cc2:'#f3efe6',bg:'#6b6f7a'},
- les:{n:`Леся`,f:1,sk:'a',h:'big90',hc:'#c23a6a',acc:['ear','lips','blush'],cl:'smock',cc:'#2fa39a',cc2:'#f3efe6',bg:'#f2a03a'},
+ eng:{n:`Микола`,fs:'square',ns:'b',bags:1,bw:3.2,sk:'b',h:'grey',hc:'#8b8580',bc:'#5f5953',acc:['stache','lines','pen'],mc:'#6f6863',cl:'overall',cc:'#4a6f99',cc2:'#3c5c82',bg:'#2f5d8a',age:1},
+ tch:{n:`Ірина`,fs:'heart',ns:'s',ey:'almond',f:1,sk:'d',h:'bun',hc:'#5b3a26',acc:['glasses','beads','lips'],cl:'cardigan',cc:'#8a4a6b',cc2:'#f3efe6',bg:'#b8860b'},
+ box:{n:`Віталій`,fs:'wide',ns:'h',ey:'narrow',bw:3.4,sk:'b',h:'shaved',hc:'#3a2f2a',acc:['scar','nose2','stubble'],cl:'track',cc:'#24408f',cc2:'#1a2f6b',bg:'#c8231a'},
+ frm:{n:`Петро`,fs:'long',ns:'b',bw:3,sk:'c',h:'short',hc:'#6b4a2e',acc:['stache','lines'],mc:'#5a3c22',cl:'vatnik',cc:'#5d6b45',cc2:'#3e4a2c',bg:'#7a9a3a',hat:'cap',htc:'#4a4f58',age:1},
+ cop:{n:`Олег`,fs:'long',ns:'m',ey:'narrow',sk:'a',h:'slick',hc:'#2a2422',acc:['chain'],cl:'leather',cc:'#2b2b30',cc2:'#a3243a',bg:'#5b3c8c'},
+ gal:{n:`Галина`,fs:'round',ns:'s',ey:'almond',f:1,sk:'a',h:'perm',hc:'#8a3f22',acc:['ear','lips','blush'],cl:'puffer',cc:'#b44a2f',cc2:'#e8d9c4',bg:'#1f7a7a'},
+ nat:{n:`Наталя`,fs:'long',ns:'s',f:1,sk:'d',h:'bob',hc:'#2e2626',acc:['lips','ear','glasses','mole'],cl:'blazer',cc:'#3c4a5e',cc2:'#f3efe6',bg:'#6b6f7a'},
+ les:{n:`Леся`,fs:'heart',ns:'s',ey:'almond',f:1,sk:'a',h:'big90',hc:'#c23a6a',acc:['ear','lips','blush'],cl:'smock',cc:'#2fa39a',cc2:'#f3efe6',bg:'#f2a03a'},
  // сім'я та NPC
  spM:{n:`чоловік`,sk:'b',h:'short',hc:'#4a3a2c',acc:['stubble'],cl:'shirt',cc:'#7a6a4a',bg:'#6b8aa8'},
  spF:{n:`дружина`,f:1,sk:'d',h:'bob',hc:'#7a4a2c',acc:['lips','ear'],cl:'dress',cc:'#a84a5a',cc2:'#f3efe6',bg:'#d79a6a'},
- ol:{n:`Оля`,f:1,sk:'d',h:'pony',hc:'#c49a4a',acc:['ear','blush'],cl:'dress',cc:'#3a8a9a',cc2:'#f3efe6',bg:'#e0c060'},
- sa:{n:`Сашко`,sk:'d',h:'messy',hc:'#8a5a2a',acc:['blush'],cl:'school',cc:'#33476b',bg:'#58a85a'},
- gr:{n:`бабуся Ганна`,f:1,sk:'b',h:'kerchief',hc:'#b8232a',acc:['lines'],cl:'cardigan',cc:'#5a4a5a',cc2:'#8a7a6a',bg:'#e9d8b8',age:1},
- zhora:{n:`Жора`,sk:'c',h:'messy',hc:'#5a5450',acc:['stubble','nose2','lines'],cl:'vatnik',cc:'#55555e',cc2:'#3a3a40',bg:'#3a4a5a',age:1},
+ ol:{n:`Оля`,fs:'heart',ns:'s',f:1,sk:'d',h:'pony',hc:'#c49a4a',acc:['ear','blush'],cl:'dress',cc:'#3a8a9a',cc2:'#f3efe6',bg:'#e0c060'},
+ sa:{n:`Сашко`,fs:'round',ns:'s',sk:'d',h:'messy',hc:'#8a5a2a',acc:['blush','freck'],cl:'school',cc:'#33476b',bg:'#58a85a'},
+ gr:{n:`бабуся Ганна`,fs:'wide',ns:'b',ey:'narrow',f:1,sk:'b',h:'kerchief',hc:'#b8232a',acc:['lines'],cl:'cardigan',cc:'#5a4a5a',cc2:'#8a7a6a',bg:'#e9d8b8',age:1},
+ zhora:{n:`Жора`,fs:'long',ns:'b',bags:1,sk:'c',h:'messy',hc:'#5a5450',acc:['stubble','nose2','lines'],cl:'vatnik',cc:'#55555e',cc2:'#3a3a40',bg:'#3a4a5a',age:1},
  zhora2:{n:`Жора`,sk:'b',h:'short',hc:'#5a5450',acc:['lines'],cl:'shirt',cc:'#e9e6dd',cc2:'#fff',bg:'#7aa0c8',age:1},
- vera:{n:`Віра Петрівна`,f:1,sk:'d',h:'bun',hc:'#c8c2bc',acc:['glasses','lines'],cl:'cardigan',cc:'#4a6a8a',cc2:'#f3efe6',bg:'#f2d28a',age:1},
- valera:{n:`Валера «Бульдог»`,sk:'b',h:'shaved',hc:'#2a2422',acc:['chain','nose2','scar','stubble'],cl:'leather',cc:'#1a1a1e',cc2:'#1a1a1e',bg:'#4a1f2a'},
- tolik:{n:`Толік`,sk:'a',h:'slick',hc:'#6a3a1a',acc:['stache','chain'],mc:'#6a3a1a',cl:'blazer',cc:'#a3243a',cc2:'#1a1a1e',bg:'#2a2a30'},
+ vera:{n:`Віра Петрівна`,fs:'round',ns:'s',f:1,sk:'d',h:'bun',hc:'#c8c2bc',acc:['glasses','lines'],cl:'cardigan',cc:'#4a6a8a',cc2:'#f3efe6',bg:'#f2d28a',age:1},
+ valera:{n:`Валера «Бульдог»`,fs:'square',ns:'h',ey:'narrow',bw:3.6,sk:'b',h:'shaved',hc:'#2a2422',acc:['chain','nose2','scar','stubble'],cl:'leather',cc:'#1a1a1e',cc2:'#1a1a1e',bg:'#4a1f2a'},
+ tolik:{n:`Толік`,fs:'wide',ns:'b',sk:'a',h:'slick',hc:'#6a3a1a',acc:['stache','chain'],mc:'#6a3a1a',cl:'blazer',cc:'#a3243a',cc2:'#1a1a1e',bg:'#2a2a30'},
  john:{n:`Джон`,sk:'d',h:'short',hc:'#d8b060',acc:['glasses'],cl:'blazer',cc:'#2a3a5a',cc2:'#f3efe6',bg:'#3a7ac8'},
- official:{n:`інспектор`,sk:'a',h:'slick',hc:'#4a4440',acc:['glasses','stache'],mc:'#4a4440',cl:'blazer',cc:'#5a5a48',cc2:'#f3efe6',bg:'#8a8a78'},
+ official:{n:`інспектор`,fs:'square',ns:'m',ey:'narrow',sk:'a',h:'slick',hc:'#4a4440',acc:['glasses','stache'],mc:'#4a4440',cl:'blazer',cc:'#5a5a48',cc2:'#f3efe6',bg:'#8a8a78'},
  frF:{n:`подруга`,f:1,sk:'a',h:'perm',hc:'#5a3a26',acc:['ear','lips'],cl:'blazer',cc:'#2f6f9a',cc2:'#f3efe6',bg:'#c2455a'},
  frM:{n:`кум`,sk:'c',h:'short',hc:'#3a2a20',acc:['stache','stubble'],mc:'#3a2a20',cl:'vatnik',cc:'#6a5a4a',cc2:'#4a3a2a',bg:'#d8a040'},
- pastor:{n:`пастор`,sk:'b',h:'grey',hc:'#9a948e',acc:['lines'],cl:'blazer',cc:'#2a2a34',cc2:'#f3efe6',bg:'#c8a64a',age:1}
+ pastor:{n:`пастор`,fs:'long',ns:'m',sk:'b',h:'grey',hc:'#9a948e',acc:['lines'],cl:'blazer',cc:'#2a2a34',cc2:'#f3efe6',bg:'#c8a64a',age:1}
 };
 A.portrait=(k,mood)=>{const p=A.P[k];return p?A.face(p,mood):''};
 A.moodOf=s=>s.mood>=65?1:s.mood>=35?0:-1;
@@ -105,6 +119,8 @@ A.moodOf=s=>s.mood>=65?1:s.mood>=35?0:-1;
 const sky=(a,b)=>{const id='sk'+(uid++);return [`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`,`url(#${id})`]};
 const panel=(x,y,w,h,c,lit)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;for(let r=0;r<Math.floor((h-8)/14);r++)for(let q=0;q<Math.floor((w-6)/12);q++){const on=((x*7+r*13+q*31)%5)<(lit||2);s+=`<rect x="${x+5+q*12}" y="${y+6+r*14}" width="6" height="7" fill="${on?'#f6d67a':'#2c3038'}"/>`}return s};
 const person=(x,y,c,sc,opt)=>{opt=opt||{};const s=sc||1;return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="-30" width="14" height="22" rx="5" fill="${c}"/><rect x="-6" y="-9" width="5" height="16" fill="${opt.leg||'#2a2a30'}"/><rect x="1" y="-9" width="5" height="16" fill="${opt.leg||'#2a2a30'}"/><circle cy="-36" r="6.5" fill="${opt.sk||'#e2ae86'}"/>${opt.hair?`<path d="M-6.5 -37 Q-6 -44 0 -44 Q6 -44 6.5 -37 Q3 -40 0 -40 Q-3 -40 -6.5 -37Z" fill="${opt.hair}"/>`:''}${opt.cap?`<path d="M-7 -39 Q0 -48 7 -39Z" fill="${opt.cap}"/>`:''}${opt.bag?`<rect x="7" y="-20" width="14" height="14" fill="#e9e3f2" stroke="#5b3c8c" stroke-width="1.5"/><path d="M7 -15 L21 -15 M7 -10 L21 -10 M12 -20 L12 -6 M17 -20 L17 -6" stroke="#5b3c8c" stroke-width="1.2"/>`:''}</g>`};
+const smoke=(x,y,c)=>`<g class="smoke" fill="${c||'#e8e6e0'}">${[0,1,2,3].map(i=>`<circle cx="${x}" cy="${y}" r="${5+i*2}" style="animation-delay:-${i*1.1}s"/>`).join('')}</g>`;
+A.smoke=smoke;
 const W=(id,inner,defs,lbl)=>`<svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" class="scn" role="img" aria-label="${lbl||''}"><defs>${defs||''}</defs>${inner}</svg>`;
 
 const S={};
@@ -139,11 +155,11 @@ S.border=()=>{const [d,f]=sky('#8fb0d8','#e6eef2');return W('border',`<rect widt
  <g transform="translate(8 70)"><rect width="190" height="44" rx="8" fill="#e0a800"/><rect x="0" y="30" width="190" height="6" fill="#c8231a"/>${[0,1,2,3,4,5].map(i=>`<rect x="${12+i*28}" y="8" width="22" height="16" rx="2" fill="#3a4a5a"/>`).join('')}<circle cx="34" cy="44" r="9" fill="#222"/><circle cx="160" cy="44" r="9" fill="#222"/><text x="95" y="35.5" text-anchor="middle" font-family="Russo One" font-size="6" fill="#fff">ЛЬВІВ — СТАМБУЛ</text>
  <g transform="translate(40 -8)">${[0,1,2,3].map(i=>`<rect x="${i*30}" y="-10" width="22" height="18" fill="#e9e3f2" stroke="#5b3c8c" stroke-width="1.5"/><path d="M${i*30} -4 L${i*30+22} -4 M${i*30+11} -10 L${i*30+11} 8" stroke="#5b3c8c" stroke-width="1.2"/>`).join('')}</g></g>
  ${person(300,132,'#4a5a3a',1,{cap:'#2a3a2a'})}`,d,'Кордон')};
-S.factory=()=>{const [d,f]=sky('#8a8a90','#c8c0b0');return W('factory',`<rect width="400" height="140" fill="${f}"/><g fill="#6a6a70"><rect x="40" y="0" width="16" height="70"/><rect x="80" y="10" width="16" height="60"/></g><path d="M48 0 Q40 -10 60 -16" stroke="#aaa" stroke-width="8" fill="none" opacity=".4"/>
+S.factory=()=>{const [d,f]=sky('#8a8a90','#c8c0b0');return W('factory',`<rect width="400" height="140" fill="${f}"/><g fill="#6a6a70"><rect x="40" y="0" width="16" height="70"/><rect x="80" y="10" width="16" height="60"/></g>${smoke(48,2,'#c8c4bc')}${smoke(88,10,'#c8c4bc')}
  <path d="M0 60 L60 40 L60 60 L120 40 L120 60 L180 40 L180 60 L240 40 L240 60 L300 40 L300 120 L0 120Z" fill="#7a6a5a"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${10+i*28}" y="74" width="20" height="26" fill="${i%3?'#2c3038':'#f6d67a'}"/>`).join('')}
  <rect x="300" y="50" width="100" height="70" fill="#8a7a6a"/><text x="350" y="68" text-anchor="middle" font-family="Russo One" font-size="9" fill="#c8231a">ЧЕРВОНИЙ</text><text x="350" y="80" text-anchor="middle" font-family="Russo One" font-size="9" fill="#c8231a">МОЛОТ</text>
  <rect y="118" width="400" height="22" fill="#5a5a5a"/>${person(150,134,'#4a6f99',1,{cap:'#4a4f58'})}${person(175,134,'#4a6f99',1,{})}${person(200,134,'#5d6b45',1,{cap:'#4a4f58'})}<g transform="translate(140 104)"><rect width="74" height="12" fill="#f3efe6"/><text x="37" y="9" text-anchor="middle" font-size="7" font-family="Russo One" fill="#c8231a">ДАЙТЕ ЗАРПЛАТУ!</text></g>`,d,'Завод')};
-S.winter=()=>{const [d,f]=sky('#4a5a72','#b8c4d4');return W('winter',`<rect width="400" height="140" fill="${f}"/>${panel(30,10,150,110,'#8e8c88',1)}${panel(220,20,150,100,'#9a968e',0)}<rect y="114" width="400" height="26" fill="#eef2f6"/>
+S.winter=()=>{const [d,f]=sky('#4a5a72','#b8c4d4');return W('winter',`<rect width="400" height="140" fill="${f}"/>${panel(30,10,150,110,'#8e8c88',1)}${panel(220,20,150,100,'#9a968e',0)}<rect x="60" y="0" width="8" height="12" fill="#6e6c68"/>${smoke(64,0,'#d8dce4')}<rect y="114" width="400" height="26" fill="#eef2f6"/>
  <g fill="#fff">${Array.from({length:40},(_,i)=>`<circle cx="${(i*47)%400}" cy="${(i*29)%110}" r="${1+i%2}"/>`).join('')}</g>
  <g transform="translate(196 92)"><path d="M0 0 L8 -26 L16 0Z" fill="#a8c8e8" opacity=".9"/><path d="M20 4 L24 -18 L28 4Z" fill="#a8c8e8" opacity=".9"/></g>
  ${person(110,136,'#5a4a3a',1.1,{cap:'#6b5a48'})}${person(130,136,'#3a6a5a',.8,{cap:'#c8231a'})}<g transform="translate(300 120)"><path d="M0 0 Q10 -24 20 0Z" fill="#eef2f6"/><path d="M14 -2 Q18 -20 30 -2Z" fill="#dde4ec"/></g>`,d,'Зима')};
@@ -163,7 +179,7 @@ S.party=()=>W('party',`<rect width="400" height="140" fill="#2c2540"/><g>${Array
  <g transform="translate(200 60)"><rect x="-4" y="0" width="8" height="24" fill="#1f7a4c"/><rect x="-3" y="-8" width="6" height="8" fill="#e9e3d6"/></g>
  <g transform="translate(340 10)"><path d="M0 74 L20 20 L40 74Z" fill="#1f5a3a"/><circle cx="20" cy="20" r="4" fill="#f2c230"/><circle cx="14" cy="50" r="3" fill="#c8231a"/><circle cx="28" cy="40" r="3" fill="#2fa39a"/></g>`,'','Свято');
 S.village=()=>{const [d,f]=sky('#8fc0e8','#eef4d8');return W('village',`<rect width="400" height="140" fill="${f}"/><circle cx="340" cy="26" r="14" fill="#f6d67a"/><path d="M0 76 Q120 56 240 72 Q330 84 400 66 L400 140 L0 140Z" fill="#8ca34f"/>
- <g transform="translate(60 50)"><rect width="80" height="44" fill="#f3efe6"/><path d="M-8 2 L40 -26 L88 2Z" fill="#7a5a3a"/><rect x="12" y="12" width="18" height="16" fill="#5a7aa8"/><rect x="50" y="12" width="18" height="16" fill="#5a7aa8"/><path d="M12 12 L30 28 M30 12 L12 28" stroke="#3a8a5a" stroke-width="2"/></g>
+ <g transform="translate(60 50)"><rect width="80" height="44" fill="#f3efe6"/><path d="M-8 2 L40 -26 L88 2Z" fill="#7a5a3a"/><rect x="58" y="-24" width="8" height="16" fill="#7a5a3a"/>${smoke(62,-26,'#eef0ea')}<rect x="12" y="12" width="18" height="16" fill="#5a7aa8"/><rect x="50" y="12" width="18" height="16" fill="#5a7aa8"/><path d="M12 12 L30 28 M30 12 L12 28" stroke="#3a8a5a" stroke-width="2"/></g>
  ${[0,1,2,3,4,5,6].map(i=>`<path d="M${180+i*30} 120 L${190+i*30} 90 L${200+i*30} 120" stroke="#5a8a3a" stroke-width="3" fill="none"/>`).join('')}
  <g transform="translate(300 100)"><ellipse cx="0" cy="0" rx="22" ry="12" fill="#f3efe6"/><circle cx="-12" cy="-4" r="4" fill="#3a2a2a"/><circle cx="8" cy="2" r="5" fill="#3a2a2a"/><rect x="-16" y="8" width="4" height="10" fill="#f3efe6"/><rect x="10" y="8" width="4" height="10" fill="#f3efe6"/><circle cx="22" cy="-6" r="7" fill="#f3efe6"/></g>
  ${person(160,132,'#5d6b45',1,{cap:'#4a4f58'})}<rect x="0" y="120" width="400" height="20" fill="#7a6a3a"/>`,d,'Село')};
@@ -213,7 +229,7 @@ A.key=()=>{const [d,f]=sky('#1a1230','#c8231a');return `<svg viewBox="0 0 400 19
  ${[0,1,2,3,4,5].map(i=>`<rect x="286" y="${46+i*9}" width="28" height="${i%2?2:3}" fill="#c8231a" opacity=".55"/>`).join('')}
  ${panel(10,60,90,110,'#1d1a26',1)}${panel(110,30,110,140,'#232030',2)}${panel(330,80,70,90,'#1d1a26',1)}
  <g transform="translate(232 130)"><rect width="70" height="44" fill="#2f5d8a"/><rect x="-3" y="-12" width="76" height="14" fill="#c8231a"/><text x="35" y="-2" text-anchor="middle" font-family="Russo One" font-size="9" fill="#fff">ЛАРЬОК 24</text><rect x="8" y="8" width="54" height="22" fill="#f6d67a"/><rect x="12" y="14" width="7" height="16" fill="#c8231a"/><rect x="22" y="16" width="7" height="14" fill="#2a7"/><rect x="32" y="12" width="7" height="18" fill="#fff"/><rect x="42" y="15" width="7" height="15" fill="#5b3c8c"/></g>
- <rect y="172" width="400" height="18" fill="#0d0b12"/>
+ <rect x="150" y="18" width="8" height="14" fill="#232030"/>${smoke(154,16,'#6a5a7a')}<rect y="172" width="400" height="18" fill="#0d0b12"/><g class="snow" fill="#fff">${Array.from({length:18},(_,i)=>`<circle cx="${(i*53)%400}" cy="${(i*17)%60-20}" r="${1+i%2}" style="animation-duration:${5+i%4}s;animation-delay:-${i%6}s"/>`).join('')}</g>
  ${person(190,184,'#5b3c8c',1.6,{bag:1,hair:'#8a3f22',leg:'#14121a'})}${person(140,184,'#14121a',1.5,{cap:'#000',leg:'#000',sk:'#b88a6a'})}
  <g fill="#fff">${Array.from({length:22},(_,i)=>`<circle cx="${(i*67)%400}" cy="${(i*23)%60}" r="${i%3?.8:1.4}" opacity=".8"/>`).join('')}</g></svg>`};
 })(typeof window!=='undefined'?window:globalThis);

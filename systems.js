@@ -159,3 +159,39 @@ G.vague=t=>{if(!t||typeof t!=='string')return t;
  for(const id in G.E){const e=G.E[id];if(!e.ch||!e.ch.length||!e.ch.every(o=>o.req))continue;
   const fb={fb:1,t:`Розвести руками: «Грошей нема»`,s:`ділова репутація ↓`,fx:s=>{s.repB-=3;s.mood-=4;s.heat+=3;return `Ви чесно показали порожній гаманець. Вас запам'ятали — не з кращого боку.`}};
   fb.req=s=>e.ch.some(o=>o!==fb&&!(o.req&&o.req(s)))?'—':null;e.ch.push(fb)}})();
+/* ===== Справжня різниця складності й справи життя ===== */
+(function(){const G=(typeof window!=='undefined'?window:globalThis).G;const {R,clamp}=G.u;const E=G.E;
+G.DIFF[0].d=`Два другі шанси, справи на 10% дешевші, втома м'яка. Для знайомства з грою.`;
+G.DIFF[1].d=`Один другий шанс, баланс як задумано.`;
+G.DIFF[2].d=`Жодного другого шансу. Справи на 25% дорожчі, їжа дорожча, рекет злий, сім'я й здоров'я вимогливіші.`;
+const oc=G.bizCost;G.bizCost=(k,lv)=>Math.round(oc(k,lv)*[.9,1,1.25][G.get().dif]);
+const opw=G.processWeek;
+G.processWeek=(sum,away)=>{const s=G.get();
+ if(s.dif===2&&!s.story&&!s.kids){s.flags.hpSaved=1;s.flags.moodSaved=1}
+ if(s.flags.home2&&s.w%2===0){s.mood+=2;s.hp+=1}
+ opw(sum,away);
+ if(s.dif===0&&(s.over==='hp'||s.over==='mood')&&!s.flags.save2){const o=s.over;s.over=null;s.flags.save2=1;if(o==='hp'){s.hp=30;s.q.unshift({w:s.w,id:'hospital'})}else{s.mood=25;s.q.unshift({w:s.w,id:'familycrisis'})}sum.push(`<b>Ще один шанс (легкий рівень).</b>`)}
+};
+G.LEGACY=[
+ {id:'granny',n:`Будинок у селі для бабусі Ганни`,c:6000,y:1995,d:`Хата з садом, де бабуся доживатиме віку серед своїх яблунь.`,fx:s=>{s.rel.gr+=30;s.mood+=8},line:`Бабуся Ганна доживає віку в хаті з садом, який сама посадила.`},
+ {id:'flat',n:`Квартира для Олі`,c:12000,y:1996,d:`Своє житло, щоб Оля могла вчитися й почати доросле життя.`,fx:s=>{s.rel.ol+=25;s.edu+=4;s.mood+=6},line:`Оля має свою квартиру й не залежить від нікого.`},
+ {id:'stip',n:`Стипендії для дітей із бідних родин`,c:20000,y:1996,d:`Двадцять дітей із робітничих сімей щороку отримують стипендію на навчання.`,fx:s=>{s.st.helped=(s.st.helped||0)+40;s.repH+=10;s.edu+=3},line:`Ваша стипендія вивела в люди сорок дітей із робітничих родин.`},
+ {id:'home2',n:`Свій дім за містом`,c:45000,y:1996,d:`Дім із садом, куди з'їжджаються діти й онуки. Щотижня трохи кращі настрій і здоров'я.`,fx:s=>{s.flags.home2=1;s.mood+=15},line:s=>{const ra=Object.values(s.rel).reduce((a,b)=>a+b,0)/5;return ra>=45?`Ваш дім за містом — місце, де щонеділі збирається вся родина.`:`Дім за містом великий і тихий: діти приїжджають рідко.`}},
+ {id:'school',n:`Ремонт школи №12`,c:35000,y:1996,d:`Нові вікна, спортзал і комп'ютерний клас для школи, де вчаться ваші діти.`,fx:s=>{s.st.helped=(s.st.helped||0)+60;s.repH+=10;s.repB+=8},line:`Школа №12 з вашим комп'ютерним класом — найкраща в районі.`},
+ {id:'church',n:`Новий дім молитви для громади`,c:25000,y:1996,cond:s=>s.flags.church,d:`Простора зала, недільна школа й кухня для бездомних.`,fx:s=>{s.st.helped=(s.st.helped||0)+30;s.mood+=6},line:`У домі молитви, який ви допомогли збудувати, щонеділі годують бездомних.`},
+ {id:'hospital',n:`Обладнання для міської лікарні`,c:60000,y:1997,d:`Апарат УЗД, реанімація для новонароджених, ремонт дитячого відділення.`,fx:s=>{s.st.helped=(s.st.helped||0)+100;s.repH+=15;s.repB+=6},line:`Тисячі дітей народились у відділенні, яке ви обладнали.`},
+ {id:'plant',n:`Врятувати цех «Червоного Молота»`,c:120000,y:1997,cond:s=>!s.flags.director,d:`Викупити цех і зберегти 200 робочих місць для людей, з якими ви колись працювали.`,fx:s=>{s.st.helped=(s.st.helped||0)+200;s.repH+=20;s.repB+=15},line:`Двісті сімей мають роботу в цеху, який ви не дали закрити.`}
+];
+G.legacyAvail=()=>{const s=G.get();return G.LEGACY.filter(l=>G.yearOf(s.w)>=l.y&&!(l.cond&&!l.cond(s)))};
+G.legacyBuy=id=>{const s=G.get(),l=G.LEGACY.find(x=>x.id===id);if(!l)return;s.legacy=s.legacy||{};if(s.legacy[id])return `Уже зроблено`;if(s.usd<l.c)return `Потрібно ${G.usd(l.c)}`;
+ s.usd-=l.c;s.legacy[id]=1;s.legacyV=(s.legacyV||0)+l.c;l.fx(s);G.norm();G.log(`Справа життя: ${l.n}`);G.grant('legacy1');return {t:`${l.n} — зроблено. ${typeof l.line==='function'?l.line(s):l.line}`}};
+if(!G.ACH.some(a=>a[0]==='legacy1'))G.ACH.push(['legacy1',`Справа життя`,`Завершити першу справу життя.`]);
+const oe=G.ending;
+G.ending=()=>{const s=G.get(),en=oe();const L=G.LEGACY.filter(l=>s.legacy&&s.legacy[l.id]);
+ L.forEach(l=>en.legacy.push(typeof l.line==='function'?l.line(s):l.line));
+ // рахунок: статок понад $100 тис. важить менше, справи життя — більше
+ const w=en.worth,extra=w>100000?(w-100000)*.7:0,lv=(s.legacyV||0)*1.5;
+ en.score=Math.round(en.score-extra+lv);
+ if(L.length>=3&&s.over==='win')en.legacy.push(`Ваше ім'я місто пам'ятатиме довше, ніж ваш статок.`);
+ return en};
+})();

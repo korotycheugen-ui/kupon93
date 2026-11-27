@@ -270,6 +270,28 @@ body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg 
 .mcard{border-top:6px solid var(--red)}
 .start .mcard{border-top:0}
 a.ch{text-decoration:none;color:inherit}
+.toast.ach{top:calc(env(safe-area-inset-top) + 60px)!important}
+.ga .gl b.up{color:#1f7a4c}.ga .gl b.dn{color:var(--red)}
+
+.evart,.scene,.keyart,.av,.me,.evwho{position:relative}
+.evart::after,.scene::after,.keyart::after,.av::after,.me::after,.evwho::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.5;border-radius:inherit}
+.scene::after{z-index:1}.scene .ticker,.scene .me{z-index:2}
+.pt .eyes{transform-box:view-box;transform-origin:60px 55px;animation:blink 6s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.smoke circle{animation:smoke 4.4s linear infinite;opacity:0;transform-box:fill-box;transform-origin:center}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.75}100%{opacity:0;transform:translate(14px,-34px) scale(1.8)}}
+.key .snow circle,.scn .snow circle{animation:fall linear infinite}
+#flip{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:30}
+#flip[hidden]{display:none}
+.cal{position:relative;width:170px;height:190px;perspective:600px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.cpg{position:absolute;inset:0;background:#f3efe6;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;align-items:center;font-family:"Russo One",sans-serif;color:#1a1a1e;backface-visibility:hidden}
+.cpg .mh{width:100%;background:#c8231a;color:#fff;text-align:center;font-size:16px;padding:9px 0;letter-spacing:.06em}
+.cpg .dd{font-size:78px;line-height:1;margin-top:14px}.cpg .yy{font:14px "PT Sans";color:#5f5d63;margin-top:6px}
+.cpg.old{transform-origin:50% 0;animation:tear .8s cubic-bezier(.4,.1,.6,1) forwards;z-index:2}
+@keyframes tear{0%{transform:rotateX(0)}100%{transform:rotateX(-115deg) translateY(10px);opacity:0}}
+.cal::before{content:"";position:absolute;left:30px;right:30px;top:-8px;height:14px;background:repeating-linear-gradient(90deg,#555 0 6px,transparent 6px 16px);border-radius:3px;z-index:3}
+@media (prefers-reduced-motion:reduce){.pt .eyes,.smoke circle{animation:none}.smoke circle{opacity:.4}#flip{display:none!important}}
+
 .now{background:var(--ink);color:var(--bg);border-radius:14px;padding:10px;margin-bottom:10px;display:grid;gap:6px;box-shadow:4px 4px 0 var(--red)}
 .nowh{font:400 13px/1 "Russo One",sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.8;padding:2px 2px 4px}
 .nowb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:48px;border:0;border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink)}
@@ -336,6 +358,7 @@ details.grp:not([open])>summary::after{content:" ▸"}
 </div>
 <div class="endbar"><button id="endBtn">Кінець тижня ▶</button></div>
 <div class="toast" id="toast" aria-live="polite"></div>
+<div id="flip" hidden aria-hidden="true"></div>
 <div class="pop" id="pop" hidden></div>
 <div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
 <script src="core.js"></script>
