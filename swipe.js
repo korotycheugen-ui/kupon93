@@ -46,6 +46,7 @@ function start(hero){
  S={hero,mo:0,flags:{},warned:{},on:['m','f'],v:{m:50,f:55,h:60,c:60},d:0,used:{},last:{},q:[],tut:P.runs===0,grid:[],ymin:100,cur:null};
  $('#menu').hidden=true;$('#end').hidden=true;$('#game').hidden=false;
  $('#dreamT').textContent=H[hero].dream;
+ document.querySelectorAll('.k').forEach(el=>el.classList.remove('up','down','low','new'));
  showIntro();
 }
 function showIntro(){
@@ -71,6 +72,8 @@ function pick(){
  let pool=SW.LIST.filter(c=>c.at===undefined&&!c.hero&&!c.id.startsWith('u_')&&c.id!=='tut'&&c.id!=='rk'&&!chainIds.has(c.id)&&(!c.cond||c.cond(S)));
  pool=pool.filter(c=>c.rep?(S.last[c.id]===undefined||S.mo-S.last[c.id]>=c.rep):!S.used[c.id]);
  pool=pool.filter(c=>c.id!==S.prev);
+ const vis=c=>[c.L,c.R].some(o=>S.on.some(k=>o[k]));
+ pool=pool.filter(vis);
  if(!pool.length){pool=SW.LIST.filter(c=>c.rep&&c.id!==S.prev)}
  const fresh=pool.filter(c=>!S.used[c.id]);
  const from=fresh.length&&Math.random()<.7?fresh:pool;
@@ -86,7 +89,7 @@ function meters(prev){
   el.hidden=!S.on.includes(k);
   el.querySelector('.fill').style.height=v+'%';
   el.classList.toggle('low',v<=20);
-  if(prev&&prev[k]!==v){el.classList.remove('up','down');void el.offsetWidth;el.classList.add(v>prev[k]?'up':'down')}
+  if(prev){el.classList.remove('up','down');if(prev[k]!==v){void el.offsetWidth;el.classList.add(v>prev[k]?'up':'down')}}
  });
  const y=1993+Math.floor(S.mo/12);
  $('#date').textContent=SW.MON[S.mo%12]+' '+y;
@@ -128,13 +131,11 @@ function choose(side){
 }
 function apply(c,o){
  if(c.id==='intro'){S.cur=pick();render();return}
+ if(c.id!=='tut')drift();
  const prev={...S.v};
  const ramp=1+S.mo/END_MONTH*RAMP; // з роками втрати болючіші
  K.forEach(k=>{if(o[k]&&S.on.includes(k)){const d=o[k]<0?Math.round(o[k]*ramp):o[k];S.v[k]=Math.max(0,Math.min(100,S.v[k]+d))}});
  if(o.unlock&&!S.on.includes(o.unlock)){S.on.push(o.unlock);S.fresh=o.unlock}
- if(S.mo<36&&S.v.m>0)S.v.m=Math.max(0,S.v.m-1); // купон тане
- if(S.d>=3)S.v.m=Math.min(100,S.v.m+(S.d>=5?2:1)); // мрія приносить дохід
- if(S.on.includes('h')&&S.mo>=36&&S.mo%4===0)S.v.h=Math.max(0,S.v.h-1); // роки беруть своє
  if(o.set)S.flags[o.set]=1;
  if(o.d){S.d+=o.d;toast(S.d>=5?'★ Мрія здійснилась! Тепер — дожити до 2000-го':S.d===3?'★★★ Мрія почала приносити гроші':`★ Мрія ближче: ${Math.min(5,S.d)} з 5`)}
  if(o.nx)S.q.push([o.nx[0],S.mo+o.nx[1]]);
@@ -154,6 +155,12 @@ function apply(c,o){
  render();
 }
 
+/* фонові зміни місяця — до вибору, щоб шкали реагували лише на рішення */
+function drift(){
+ if(S.mo<36&&S.v.m>1)S.v.m-=1;                       // купон тане
+ if(S.d>=3)S.v.m=Math.min(100,S.v.m+(S.d>=5?2:1));  // мрія приносить дохід
+ if(S.on.includes('h')&&S.mo>=36&&S.mo%4===0&&S.v.h>1)S.v.h-=1; // роки беруть своє
+}
 /* ---- кінець ---- */
 const ENDS={
  m:['Без грошей','Гроші скінчились раніше за зиму. Ви продали квартиру й поїхали до родичів у село.'],
@@ -213,32 +220,24 @@ function menu(){
 
 /* ---- свайп ---- */
 function drag(){
- const card=$('#card');let x0=0,y0=0,dx=0,on=false,id=null;
+ const card=$('#card');let x0=0,y0=0,dx=0,dy=0,on=false,id=null;
  const set=()=>{card.style.transform=`translate(${dx}px,${Math.abs(dx)*.06}px) rotate(${dx/18}deg)`;
   const side=dx<-30?'L':dx>30?'R':null;
   card.classList.toggle('l',side==='L');card.classList.toggle('r',side==='R');
   $('#hint').textContent=side?tx(S.cur[side].t):'';dots(side)};
- card.addEventListener('pointerdown',e=>{if(busy)return;on=true;id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;card.setPointerCapture(id);card.style.transition='none'});
- card.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;set()});
+ card.addEventListener('pointerdown',e=>{if(busy)return;on=true;id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;dy=0;card.setPointerCapture(id);card.style.transition='none'});
+ card.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;set()});
  const up=()=>{if(!on)return;on=false;card.style.transition='';
-  if(Math.abs(dx)>Math.min(110,innerWidth*.22))choose(dx<0?'L':'R');
+  if(Math.abs(dx)>Math.min(110,innerWidth*.22)&&Math.abs(dx)>Math.abs(dy)*1.2)choose(dx<0?'L':'R');
   else{dx=0;card.style.transform='';card.classList.remove('l','r');$('#hint').textContent='';dots(null)}};
  card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
- // кнопки: перше торкання показує наслідки, друге — підтверджує
- let armed=null;
- const opt=side=>e=>{e.preventDefault();if(busy)return;
-  if(armed===side||!matchMedia('(hover:none)').matches){armed=null;choose(side);return}
-  armed=side;dots(side);$('#hint').textContent='Ще раз — підтвердити';
-  card.classList.toggle('l',side==='L');card.classList.toggle('r',side==='R');
-  card.style.transform=`translate(${side==='L'?-24:24}px,0) rotate(${side==='L'?-2:2}deg)`};
+ const opt=side=>e=>{e.preventDefault();if(!busy)choose(side)};
  $('#optL').addEventListener('click',opt('L'));$('#optR').addEventListener('click',opt('R'));
  ['optL','optR'].forEach(i=>{const b=$('#'+i),s=i==='optL'?'L':'R';
   b.addEventListener('mouseenter',()=>{if(!busy){dots(s);$('#hint').textContent=''}});
-  b.addEventListener('mouseleave',()=>{if(!armed)dots(null)})});
+  b.addEventListener('mouseleave',()=>dots(null))});
  document.addEventListener('keydown',e=>{if($('#game').hidden)return;
   if(e.key==='ArrowLeft')choose('L');if(e.key==='ArrowRight')choose('R')});
- const reset=()=>{armed=null};
- new MutationObserver(reset).observe($('#txt'),{childList:true});
 }
 
 /* ---- старт ---- */
