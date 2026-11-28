@@ -51,7 +51,7 @@ function start(hero){
 }
 function showIntro(){
  const h=H[S.hero];
- S.cur={id:'intro',w:S.hero,n:h.n+' · '+h.who,t:h.intro,L:{t:'Почати'},R:{t:'Почати'}};
+ S.cur={id:'intro',w:S.hero,n:h.n+' · '+h.who,t:h.intro,L:h.iL,R:h.iR};
  render();
 }
 
@@ -130,8 +130,8 @@ function choose(side){
  setTimeout(()=>{busy=false;apply(c,o)},230);
 }
 function apply(c,o){
- if(c.id==='intro'){S.cur=pick();render();return}
- if(c.id!=='tut')drift();
+ const free=c.id==='tut'||c.id==='intro';
+ if(!free)drift();
  const prev={...S.v};
  const ramp=1+S.mo/END_MONTH*RAMP; // з роками втрати болючіші
  K.forEach(k=>{if(o[k]&&S.on.includes(k)){const d=o[k]<0?Math.round(o[k]*ramp):o[k];S.v[k]=Math.max(0,Math.min(100,S.v[k]+d))}});
@@ -140,7 +140,7 @@ function apply(c,o){
  if(o.d){S.d+=o.d;toast(S.d>=5?'★ Мрія здійснилась! Тепер — дожити до 2000-го':S.d===3?'★★★ Мрія почала приносити гроші':`★ Мрія ближче: ${Math.min(5,S.d)} з 5`)}
  if(o.nx)S.q.push([o.nx[0],S.mo+o.nx[1]]);
  S.used[c.id]=1;S.last[c.id]=S.mo;S.prev=c.id;
- if(c.id!=='tut')S.mo++;
+ if(!free)S.mo++;
  S.ymin=Math.min(S.ymin,...S.on.map(k=>S.v[k]));
  if(S.mo%12===0&&S.mo>0){S.grid.push(S.ymin);S.ymin=100}
  meters(prev);

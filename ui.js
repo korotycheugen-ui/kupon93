@@ -117,7 +117,7 @@ function render(){
   return `<div class="goal"><div><span>${G.goalText(g)}</span><small>${G.usd(g.rew)} + ${G.goalBonus(g)} · ${left<=1?'<b class="bad">останній тиждень</b>':`ще ${left} тиж`}</small></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
  const badge={biz:S.orders.length};
  if(S.prog){S.tabsOn=S.tabsOn||{};for(const [t,f,n,d] of TABU){if(!S.tabsOn[t]&&f(S)){S.tabsOn[t]=1;if(S.w>1)setTimeout(()=>toast(`<b>Нова вкладка: ${n}</b><br>${d}`,'goal'),600)}}if(G.tab!=='acts'&&!S.tabsOn[G.tab])G.tab='acts'}
- document.querySelectorAll('#tabs button').forEach(b=>{b.hidden=!!S.prog&&b.dataset.t!=='acts'&&!(S.tabsOn||{})[b.dataset.t];b.setAttribute('aria-selected',b.dataset.t===G.tab);const n=badge[b.dataset.t];b.querySelector('i').textContent=n?n:''});
+ document.querySelectorAll('#tabs button').forEach(b=>{const lk=!!S.prog&&b.dataset.t!=='acts'&&!(S.tabsOn||{})[b.dataset.t];b.hidden=false;b.classList.toggle('lock',lk);b.title=lk?'Відкриється згодом — або натисніть, щоб відкрити зараз':'';b.setAttribute('aria-selected',b.dataset.t===G.tab);const n=badge[b.dataset.t];b.querySelector('i').textContent=n?n:''});
  $('#panel').innerHTML={acts:pActs,market:pMarket,biz:pBiz,money:pMoney,family:pFamily,log:pLog}[G.tab]();
  $('#endBtn').textContent=S.en>0?`Кінець тижня ▶  (сил: ${S.en})`:'Кінець тижня ▶';
  renderModal();
@@ -400,6 +400,7 @@ function autoDlg(){
 }
 function autoStart(arg){
  const target=arg==='end'?G.LAST+1:arg==='year'?(G.yearOf(S.w)-1993+1)*52+1:S.w+(+arg);
+ if(S.tut!=null){S.tut=null;meta.tutDone=1;saveMeta();unpop()}
  const v0=G.worth(),w0=S.w,ev=[];unlockedNow.length=0;quiet=true;
  autoRun={stop:false};
  openModal(`<div class="wk">Автопілот</div><h2 id="apT">Їдемо…</h2><div class="bar big"><i id="apB" style="width:0%"></i></div><p class="txt" id="apL"></p><button class="ch" data-autostop>Зупинити</button>`);
