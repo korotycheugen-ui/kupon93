@@ -108,6 +108,34 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
 #year span{font-size:19px;max-width:300px}#year small{color:var(--mute);font-size:13px;margin-top:20px}
 @keyframes yin{from{opacity:0}}@keyframes ypop{from{transform:scale(.4)}}
 #eE .q{display:inline-block;width:1.2em;color:#5a5060}
+
+.k .dot.dup::before{background:#6fd36f;box-shadow:0 0 6px #6fd36f}.k .dot.ddn::before{background:#ff6b57;box-shadow:0 0 6px #ff6b57}
+#hint.res{font-family:"PT Sans";font-weight:700;font-size:15px;color:#f3ede2;background:rgba(255,255,255,.07);border-radius:10px;padding:4px 12px;height:auto;min-height:28px;animation:resin .35s}
+@keyframes resin{from{opacity:0;transform:translateY(-6px)}}
+#card.gold{background:linear-gradient(160deg,#fff4cf,#f1e0a8);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px #b8860b,0 0 26px rgba(255,200,60,.45)}
+#wis{position:fixed;inset:0;background:rgba(20,16,24,.92);display:flex;align-items:center;justify-content:center;z-index:9;padding:18px;animation:yin .3s}
+#wis[hidden],#sheet[hidden]{display:none}
+#wis .wc{max-width:380px;background:var(--paper);color:var(--ink);border-radius:18px;padding:22px 20px;text-align:center;box-shadow:inset 0 0 0 3px #7a5a2a,0 20px 40px rgba(0,0,0,.5);animation:ypop .45s cubic-bezier(.3,1.5,.5,1)}
+#wis .wh{font-family:"Russo One";color:#7a3a2a;font-size:15px}#wis .wr{color:#8a6a3a;font-size:13px;margin:4px 0 10px}
+#wis .wt{font-size:20px;line-height:1.35;font-style:italic;margin-bottom:14px}
+#wis .wlb{font-weight:700;font-size:14px;color:#3f6f6a}#wis .wl{font-size:16px;margin:4px 0 16px}
+#wis .wn{display:block;margin-top:10px;color:#8a7e70;font-size:12px}
+.daily{background:#3f6f6a;box-shadow:0 5px 0 #24413e;font-size:17px;padding:12px 26px;display:flex;flex-direction:column;align-items:center}
+.daily small{font-family:"PT Sans";font-size:12px;opacity:.85;font-weight:400}
+.books{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.books[hidden]{display:none}
+.books button{background:#2d2633;box-shadow:inset 0 0 0 2px #4a3f50;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700}
+.dayw,.quote{max-width:340px;background:#2a2430;border-left:3px solid var(--ochre);border-radius:8px;padding:10px 12px;font-size:14px;text-align:left;color:#e8dfd2;font-style:italic}
+.dayw b,.quote b{display:block;font-style:normal;color:var(--ochre);font-size:12px;margin-bottom:3px}
+.les{display:block;font-style:normal;margin-top:6px;color:#bfe0d8;font-size:13px}
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:9;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 90px;display:flex;flex-direction:column;align-items:center}
+#sheet .sb{width:100%;max-width:460px}#sheet h2{font-family:"Russo One";color:var(--ochre);margin:6px 0}
+#sheet .sm{color:var(--mute);font-size:14px;margin-bottom:10px}
+#sheet .wi{background:#2d2633;border-radius:12px;padding:10px 12px;margin-bottom:8px}#sheet .wi b{color:var(--ochre);font-size:13px}#sheet .wi p{font-size:15px;margin-top:3px}
+#sheet .wi .les{font-size:14px}#sheet .wi.lk{opacity:.55}
+#sheetX{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pp{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.pp img,.pp svg{width:70px;height:70px;border-radius:12px;object-fit:cover}.pp small{font-size:11px;color:#d8cfc2;line-height:1.15}
+.pp.lk span{width:70px;height:70px;border-radius:12px;background:#2d2633;display:flex;align-items:center;justify-content:center;font-size:26px;color:#5a5060}
 </style>
 </head>
 <body>
@@ -120,6 +148,9 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
  <div id="heroes" hidden></div>
  <button class="big" id="contB" hidden>Продовжити</button>
  <button class="big" id="playB" data-h="eng">Грати</button>
+ <button class="big daily" id="dailyB" hidden>Виклик дня</button>
+ <div id="books" class="books" hidden><button data-sheet="wis" id="bWis">📜</button><button data-sheet="ppl" id="bPpl">👥</button><button data-sheet="end" id="bEnd">🏆</button></div>
+ <div id="dayW" class="dayw"></div>
  <p id="best" class="tip"></p>
  <a class="link" href="./">Повна версія гри →</a>
 </section>
@@ -148,6 +179,8 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
 </section>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="wis" hidden role="dialog" aria-label="Мудрість Соломона"><div class="wc"><div class="wh">📜 Мудрість Соломона</div><div class="wr"></div><p class="wt"></p><div class="wlb">💡 Урок для життя</div><p class="wl"></p><button class="big">Запам’ятаю</button><small class="wn"></small></div></div>
+<div id="sheet" hidden><div class="sb"></div><button class="big" id="sheetX">Закрити</button></div>
 <div id="year" hidden><b></b><span></span><small>торкнись, щоб продовжити</small></div>
 <section id="end" hidden>
  <div id="ePt"></div>
@@ -155,6 +188,8 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
  <p id="eX"></p>
  <p id="eS"></p>
  <div id="eG"></div>
+ <div id="eW" class="quote"></div>
+ <p id="eN" class="tip"></p>
  <p id="eU"></p>
  <div class="row"><button class="big" id="shareB">Поділитися</button><button class="sec" id="againB">Ще раз</button></div>
  <button class="link" id="toMenuB">Інший герой · меню</button>
@@ -165,6 +200,7 @@ h1{font-size:44px;line-height:1;color:var(--ochre);text-shadow:3px 3px 0 #7a2a1e
 <script>window.G=window.G||{};</script>
 <script src="art.js"></script>
 <script src="swipe-cards.js"></script>
+<script src="swipe-more.js"></script>
 <script src="swipe.js"></script>
 </body>
 </html>
