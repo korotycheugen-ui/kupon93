@@ -296,6 +296,28 @@ function pLog(){
 /* ---------- МОДАЛКИ ---------- */
 function openModal(html,cls){$('#modal').hidden=false;$('#modal').className='modal '+(cls||'');$('#mcard').innerHTML=html;$('#mcard').scrollTop=0}
 function closeModal(){$('#modal').hidden=true}
+/* ===== Пролог: кінематографічний вступ ===== */
+const PROLOG=[
+ {k:'hero',c:'Пролог',tag:'31 грудня 1992 · 23:58',t:'Країна вперше зустрічає Новий рік незалежною. Над панельками сніг, у кіоску горить світло. Курс за рік виріс у десятки разів — і це <em>лише початок</em>.'},
+ {k:'kitchen',c:'Кухня',tag:'2 січня · 00:40',t:'На столі — пачка купонів. Три роки тому за таку брали машину. Сьогодні — два кілограми ковбаси. Діти сплять. Ви рахуєте вдруге, ніби сума зміниться.'},
+ {k:'bazaar',c:'Базар',tag:'4 січня · 06:10',t:'Тут уже всі: інженери продають дрилі, вчительки — светри з Польщі. Хтось возить товар фурами. А <em>хтось записує</em>, хто скільки заробив.'},
+ {k:'racket',c:'Двір',tag:'4 січня · 22:15',t:'У кожного кіоску є «дах». Темна оборудка дає швидкі гроші, але сліди лишаються. Вони спливуть — пізніше, <em>через людей</em>.'},
+ {k:'street',c:'Справа № 93',tag:'справу відкрито',t:'Міліція не допоможе, банк не сховає, держава не пояснить. Є ви, ваша сім\'я і час, що тане разом з купонами. Що залишиться після вас — <em>вирішуєте ви</em>.'}
+];
+let plgI=0;
+function prolog(i){plgI=Math.max(0,Math.min(PROLOG.length-1,i));const el=$('#prolog');if(!el)return;const p=PROLOG[plgI],last=plgI===PROLOG.length-1;
+ el.hidden=false;document.body.classList.add('plg-on');
+ el.innerHTML=`<div class="plg-img">${G.ART.PH.has(p.k)?`<img src="img/s/${p.k}.webp" alt="" draggable="false">`:G.ART.scene(p.k)}</div>
+ <div class="plg-bar">${PROLOG.map((_,j)=>`<i class="${j<plgI?'on':j===plgI?'cur':''}"></i>`).join('')}</div>
+ <div class="plg-box" role="dialog" aria-label="Пролог"><div class="plg-k"><i>${p.c}</i><span>${p.tag}</span></div><p>${p.t}</p>
+ <div class="plg-btns">${plgI?'<button class="pb" data-pgo="-1">Назад</button>':''}${last?'':'<button class="pb" data-pskip>Пропустити пролог</button>'}<button class="pb pri" data-pgo="1">${last?'Почати справу':'Далі'} <kbd>Пробіл</kbd></button></div></div>`;
+ el.querySelector('.pri').focus({preventScroll:true});sfx(plgI?'coin':'week')}
+function prologEnd(){const el=$('#prolog');if(!el||el.hidden)return;el.hidden=true;el.innerHTML='';document.body.classList.remove('plg-on');if(!meta.plg){meta.plg=1;saveMeta()}}
+document.addEventListener('click',e=>{const b=e.target.closest('#prolog button');if(!b)return;e.stopPropagation();
+ if(b.dataset.pskip!=null)return prologEnd();const dir=+b.dataset.pgo;if(dir>0&&plgI===PROLOG.length-1)return prologEnd();prolog(plgI+dir)},true);
+document.addEventListener('keydown',e=>{const el=$('#prolog');if(!el||el.hidden)return;
+ if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();e.stopPropagation();plgI===PROLOG.length-1?prologEnd():prolog(plgI+1)}
+ else if(e.key==='ArrowLeft'){e.preventDefault();prolog(plgI-1)}else if(e.key==='Escape'){e.preventDefault();prologEnd()}},true);
 const factBox=()=>{const f=G.FACTS[S.fact||0];return `<div class="fact"><b>А ви знали?</b> ${f}</div><button class="lnk apl2" data-autodlg>Перемотати тижні автопілотом</button>`};
 function renderModal(){
  if(autoRun)return;
@@ -310,7 +332,7 @@ function renderModal(){
  const sum=m.sum&&m.sum.length?`<div class="sum">${m.sum.map(x=>`<div>${x}</div>`).join('')}</div>`:'';
  const modl=S.mod?`<div class="modl"><b>${S.mod.t}:</b> ${S.mod.d}</div>`:'';
  if(m.res!=null){const e=m.ev&&G.E[m.ev];return openModal(`${m.ev?G.ART.evArt(m.ev,S):''}${head}<h2>${e?e.t:'Новий тиждень'}</h2><p class="res">${m.res}</p>${m.dl||''}<button class="ch go" data-close>До справ →</button>`)}
- if(!m.ev)return openModal(`<div class="evart">${G.ART.scene(G.season(S.w)==='winter'?'winter':'street')}</div>${head}<h2>Звичайний тиждень</h2>${sum}${modl}<p class="txt">${pickQuiet()}</p>${factBox()}<button class="ch go" data-close>До справ →</button>`);
+ if(!m.ev)return openModal(`<div class="evart">${G.ART.sceneP(G.season(S.w)==='winter'?'winter':'street')}</div>${head}<h2>Звичайний тиждень</h2>${sum}${modl}<p class="txt">${pickQuiet()}</p>${factBox()}<button class="ch go" data-close>До справ →</button>`);
  const e=G.E[m.ev],x=typeof e.x==='function'?e.x(S):e.x;
  openModal(`${G.ART.evArt(m.ev,S)}${head}<h2>${e.t}</h2><p class="txt">${x}</p>${e.ch.map((o,i)=>{const why=o.req&&o.req(S);if(o.fb&&why)return '';const sub0=typeof o.s==='function'?o.s(S):o.s,sub=meta.exact?sub0:G.vague(sub0);const t=typeof o.t==='function'?o.t(S):o.t;
   return `<button class="ch" data-ch="${i}" ${why?'disabled':''}>${t}${sub||why?`<small>${[sub,why].filter(Boolean).join(' · ')}</small>`:''}</button>`}).join('')}`);
@@ -440,7 +462,7 @@ function fbUrl(en){const s=S;const ab=meta.runs.length;let b=`**Що сподо�
  return `https://github.com/korotycheugen-ui/kupon93/issues/new?labels=feedback&title=${encodeURIComponent('Відгук: КУПОН \'93')}&body=${encodeURIComponent(b)}`}
 function menu(){
  unpop();S=null;const sv=ls.get(SAVE);const n=Object.keys(meta.ach).length;
- openModal(`<div class="keyart">${G.ART.key()}</div><div class="big">КУПОН <b>'93</b></div>
+ openModal(`<div class="keyart">${G.ART.keyP()}<div class="kick">Справа № 93 · Україна · 1993–1998</div></div><div class="big">Купон <b>'93</b></div>
   <p>Україна, 1993–1998. Гіперінфляція, рекет, піраміди, гривня, криза. Шість років, щоб вижити — і, можливо, стати олігархом.</p>
   <div class="rate0" id="r0">$1 = 650 крб</div><p style="font-size:13px">так виглядав курс купона протягом 1993 року</p>
   <a class="ch go big2" href="swipe.html" style="display:block;text-decoration:none">Легка гра · свайп<small>5 хвилин · тягни картку вліво чи вправо</small></a>
@@ -450,6 +472,7 @@ function menu(){
   <button class="ch daily" data-daily>Виклик дня · ${dayStr()}<small>15 хвилин, однаковий день для всіх — порівняйте результат з друзями${meta.daily&&meta.daily[dayStr()]?` · ваш рекорд сьогодні: ${fmt(meta.daily[dayStr()])}`:''}</small></button>
   <div class="mrow2"><button class="ch" data-achs>Досягнення · ${n}/${G.ACH.length}</button><button class="ch" data-recs>Рекорди</button></div>
   <div class="mrow2"><button class="ch" data-help>Як грати</button><button class="ch" data-mgmenu>Міні-ігри</button></div>
+  <button class="ch" data-plg>Пролог<small>як усе почалося · 1 хвилина</small></button>
   <a class="ch fb" href="${fbUrl()}" target="_blank" rel="noopener">Відгук автору<small>що сподобалось, що заплутало, де ви кинули гру</small></a>
   <p class="note">Натхненно реальними подіями. Імена, фірми й сюжети вигадані.<br>© 2026 Євгеній Коротич. Усі права захищено.</p>`,'start');
  const el=$('#r0');if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent='$1 = 650 → 32 000 крб';return}
@@ -468,7 +491,7 @@ function missionHtml(again){const c=G.CHARS[S.ch],D=G.DREAMS[S.ch],sg=G.SIG[S.ch
  ${D?`<div class="sum"><b>Мрія: ${D.n}${short?' (у повній кампанії)':''}</b><div>${D.how||D.d}</div></div>`:''}
  <div class="sum"><b>Фірмова дія ★ ${sg[0]}</b><div>${sd} Раз на 26 тижнів, у вкладці «Дії».</div></div>
  <button class="ch go" ${again?'data-back':'data-goalok'}>${again?'Повернутися до гри':'Зрозуміло, почати →'}</button>`}
-function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;S.prog=meta.runs.length<3&&pickMode!=='daily'?1:0;S.tabsOn={};G.tab='acts';prev={};startWeek([]);if(S.modal&&S.w===1){S.modal.stage='goal';save();render()}}
+function newGame(){unpop();S=pickMode==='daily'?G.fresh(Object.keys(G.CHARS)[daySeed()%Object.keys(G.CHARS).length],1,'daily',daySeed()):G.fresh(pickCh,pickKids?0:pickDif,pickMode,null,pickLook,pickStory,pickKids);S.tut=meta.tutDone?null:0;S.prog=meta.runs.length<3&&pickMode!=='daily'?1:0;S.tabsOn={};G.tab='acts';prev={};startWeek([]);if(S.modal&&S.w===1){S.modal.stage='goal';save();render()}if(!meta.plg)prolog(0)}
 function quickSel(){
  openModal(`<div class="wk">Швидкий старт</div><h2>Хто ви в 1993-му?</h2><p class="txt">${qMode==='quick'?`Україна, гіперінфляція. Мета — пережити 1993 рік: 26 ходів, кожен — два тижні. Купони тануть, тож думайте швидко.`:`Україна, гіперінфляція. Мета — провести сім'ю до 1999 року. Купони тануть щотижня, тож думайте швидко.`}</p>
   <div class="chips qmode"><button class="chip ${qMode==='quick'?'on':''}" data-qm="quick">15 хвилин · 1993</button><button class="chip ${qMode==='full'?'on':''}" data-qm="full">Уся історія · 1993–1998</button></div><div class="qch">${Object.keys(G.CHARS).map(k=>`<button class="qc" data-qch="${k}"><i class="av">${G.ART.portrait(k,1)}</i><b>${G.CHARS[k].n}</b><small>${G.CHARS[k].role}</small></button>`).join('')}</div>
@@ -694,6 +717,7 @@ document.addEventListener('click',e=>{
  const egg=e.target.closest('[data-egg]');if(egg&&S&&!S.modal)return eggTap(egg.dataset.egg);
  const inf=e.target.closest('[data-info]');if(inf&&S&&!S.modal&&!e.target.closest('button')){showInfo(inf.dataset.info);return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.plg!=null)return prolog(0);
  if(d.quick!=null)return quickSel();
  if(d.qm){qMode=d.qm;return quickSel()}
  if(d.qch){pickCh=d.qch;pickDif=1;pickMode=qMode;pickStory=false;pickKids=false;meta.introSeen=1;meta.tutCore=1;saveMeta();return newGame()}

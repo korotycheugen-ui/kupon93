@@ -216,13 +216,19 @@ const WHO=[
  [/olya|n_ol_|n_olymp|d_med_ol/,'ol'],[/sasha|n_sa_|n_fight|n_stickers|tamagotchi/,'sa'],[/granny|n_gr_|d_med_gr/,'gr'],[/merc|tolik/,'tolik'],[/john/,'john'],
  [/tax|sanepid|firecheck|n_kru|n_clean|n_birthday_boss/,'official'],[/d_leave|d_promise|n_rift|d_italy/,'SP']
 ];
+/* ===== фото-сцени (Google Flow), вектор — запасний варіант ===== */
+A.PH=new Set(['hero','kitchen','bazaar','racket','street','office','border','factory','winter','hospital','community','party','village','tv']);
+if(typeof document!=='undefined'&&typeof Image!=='undefined')setTimeout(()=>A.PH.forEach(k=>{const i=new Image();i.src=`img/s/${k}.webp`}),1200);
+A.photo=(k,cls)=>A.PH.has(k)?`<img class="ph${cls?' '+cls:''}" src="img/s/${k}.webp" alt="" draggable="false" decoding="async">`:'';
+A.sceneP=k=>A.photo(k)||A.scene(k);
+A.keyP=()=>A.PH.has('hero')?`<img class="ph key" src="img/s/hero.webp" alt="Нічний двір, 1993" draggable="false">`:A.key();
 A.evArt=(id,s)=>{let sc='street';for(const [re,k] of MAP)if(re.test(id)){sc=k;break}
  let who=null;for(const [re,k] of WHO)if(re.test(id)){who=k;break}
  if(who==='SP')who=G.CHARS[s.ch].g==='f'?'spM':'spF';
  const neg=/racket|naizd|arrest|tax|d_leave|crash|bankfail|sick|hospital|d_bag_cops|theft|n_robbery|familycrisis|d_burnout|d_guar_bad|n_shadow/.test(id);
- return `<div class="evart">${A.scene(sc)}${who?`<div class="evwho">${A.portrait(who,neg?-1:0)}</div>`:''}</div>`};
+ return `<div class="evart">${A.sceneP(sc)}${who?`<div class="evwho">${A.portrait(who,neg?-1:0)}</div>`:''}</div>`};
 A.endArt=(over,s)=>{const sc=over==='hp'?'hospital':over==='mood'?'kitchen':over==='prison'?'office':over==='emig'?'border':s&&s.flags&&s.flags.church?'community':'party';
- return `<div class="evart end">${A.scene(sc)}<div class="evwho big">${A.portrait(s.ch,over==='win'?(s.mood>=50?2:1):-1)}</div></div>`};
+ return `<div class="evart end">${A.sceneP(sc)}<div class="evwho big">${A.portrait(s.ch,over==='win'?(s.mood>=50?2:1):-1)}</div></div>`};
 
 /* ===== ключовий арт меню ===== */
 A.key=()=>{const [d,f]=sky('#1a1230','#c8231a');return `<svg viewBox="0 0 400 190" class="key" role="img" aria-label="Нічне місто 1993 року"><defs>${d}</defs><rect width="400" height="190" fill="${f}"/>

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Купон '93</title>
+<title>Купон '93 · Справа № 93</title>
+<meta name="theme-color" content="#0a0e15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Sans:wght@400;700&family=PT+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Sans:wght@400;700&family=PT+Mono&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: чорний гумор 90-х, азарт і чесність щодо бідності
    IDEA: панелька й пачка купонів, що тане в руках; двір змінюється разом з вашою долею
@@ -344,6 +345,136 @@ details.grp:not([open])>summary::after{content:" ▸"}
 .pimg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;user-select:none}
 .tabs button.lock{opacity:.5;position:relative}
 .tabs button.lock::before{content:'🔒';position:absolute;top:2px;right:3px;font-size:9px;line-height:1}
+/* ===== НУАР · «Справа № 93» — кінематографічний детективний стиль =====
+   VOICE: тиха напруга нічного міста; кожен вибір — слід
+   COLOUR: чорнильна ніч, лампове золото, холодний сніг, купонний фіолет приглушено, тривожний червоний лише для загрози
+   TYPE: Old Standard TT (заголовки, як у старій справі) + Golos Text (текст) + JetBrains Mono (час, номери, мітки) */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+--bg:#0a0e15;--ink:#e3e8ef;--card:#121822;--mute:#98a3b3;--line:rgba(214,226,242,.11);
+--kup:#e6b264;--kupbg:#2a2214;--red:#e0574a;--redbg:#2d1715;--gold:#e6b264;--gold2:#f2c983;--night:#070a10;--violet:#a690d8}
+body{background:radial-gradient(1200px 600px at 50% -10%,#16202e 0,transparent 60%),var(--bg);background-attachment:fixed;font-family:"Golos Text","PT Sans",system-ui,sans-serif;color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mono,.ticker,.mini b,.st span,.log b,.exb input,.mghud,.stks b{font-family:"JetBrains Mono","PT Mono",ui-monospace,monospace}
+.logo{font:400 26px/1 "Old Standard TT",Georgia,serif;letter-spacing:-.01em}
+.logo b{color:var(--gold);font-weight:400;font-style:italic}
+.menu,.btn,.chip,.tabs button,.morebtn,.goalline,.enrow,.dream,.act,.sec,.st,.rank,.mini,.goals,.ga,.supply{background:var(--card);border-color:var(--line);color:var(--ink)}
+.menu.ap{background:var(--gold);color:#1d1408}
+.btn.pri,.ch.go,.endbar button{background:var(--gold);color:#1d1408}
+.ch.go small{color:rgba(29,20,8,.72)}
+.btn.pri:hover,.ch.go:hover{background:var(--gold2)}
+/* шапка-сцена: приглушити яскравий вектор у нічну гаму */
+.scene{border-radius:14px 14px 0 0;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.scene svg{filter:saturate(.62) brightness(.72) contrast(1.08) hue-rotate(-6deg)}
+.scene::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 45%,rgba(5,8,14,.75)),linear-gradient(180deg,rgba(18,28,46,.35),transparent 40%,rgba(7,10,16,.55))}
+.ticker{background:rgba(7,10,16,.72);border:1px solid rgba(230,178,100,.25);backdrop-filter:blur(6px);color:#f1e6d2;letter-spacing:.02em}
+.ticker.d{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.ticker.d b{color:var(--gold);font-weight:600}
+.me{border-color:var(--gold)!important;background:var(--card)!important}
+#news.tv{background:#060a08}
+.modbar{background:linear-gradient(90deg,#1b1610,#121822);color:var(--ink);border-left:3px solid var(--gold)}
+.modbar b{color:var(--gold)}
+/* показники */
+.ga{border-left-width:3px;border-left-color:var(--gold)}
+.ga .gl small,.enrow small,.dream small,.nowh{font:600 10.5px/1.1 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--mute)}
+.ga .gl b{font:400 24px/1.1 "Old Standard TT",Georgia,serif}
+.ga-money{border-left-color:#6fbf8a}
+.ga.bad{border-left-color:var(--red);background:linear-gradient(90deg,var(--redbg),var(--card) 70%)}
+.ga .gl b.up{color:#7fd39a}
+.bar{background:rgba(214,226,242,.1)}
+.bar i{background:var(--gold)}
+.en i{background:var(--gold);box-shadow:0 0 8px rgba(230,178,100,.5)}.en i.off{background:rgba(214,226,242,.14);box-shadow:none}
+.hint{background:#1a1509;color:#f1e3c6;border:1px solid rgba(230,178,100,.35)}
+.hint b{color:var(--gold)}
+/* вкладки — як навігація по вагонах: нижня лінія, золото на активній */
+.tabs{border-bottom:1px solid var(--line);padding-bottom:6px}
+.tabs button{background:transparent;border-color:var(--line);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--gold);color:#1d1408;border-color:var(--gold)}
+.tabs button i{background:var(--red)}
+.gh4{color:var(--gold);background:transparent;box-shadow:none;padding:6px 0;font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.16em;border-bottom:1px solid rgba(230,178,100,.3);border-radius:0}
+.now{background:linear-gradient(160deg,#18202c,#0f141c);color:var(--ink);border:1px solid rgba(230,178,100,.3);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nowh{color:var(--gold);opacity:1}
+.nowb{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line)}
+.nowb:hover{border-color:rgba(230,178,100,.5)}
+.act{transition:border-color .2s,transform .1s}
+.act:not(:disabled):hover{border-color:rgba(230,178,100,.45)}
+.act .cost{color:var(--gold)}
+.act.sig{border-color:var(--gold);background:linear-gradient(135deg,rgba(230,178,100,.14),var(--card) 60%)}
+.act.sig b{color:var(--gold2)}
+.sec h3,.h3,.popc h3,.helpb summary,.mgh b,.rank b{font-family:"Old Standard TT",Georgia,serif;font-weight:700}
+.endbar{background:linear-gradient(transparent,rgba(10,14,21,.96) 35%)}
+.endbar button{background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 4px 0 #8a6528,0 10px 30px rgba(230,178,100,.18);font:700 17px "Golos Text",sans-serif;letter-spacing:.08em}
+.endbar button:active{box-shadow:0 1px 0 #8a6528}
+.toast{background:#e9eef5;color:#0a0e15}
+.popc{background:var(--card);border-color:var(--gold)}
+/* модалки — «картка справи» */
+.modal{background:rgba(4,6,10,.82);backdrop-filter:blur(3px)}
+.mcard{background:linear-gradient(180deg,#131a25,#0e131b);border:1px solid rgba(214,226,242,.08);border-top:0;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.mcard .wk,.plg-k span{font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.mcard h2{font:400 clamp(26px,6vw,34px)/1.08 "Old Standard TT",Georgia,serif;letter-spacing:-.01em}
+.mcard .txt{font-size:17px;line-height:1.6;color:#d3dae4}
+.res{border-left-color:var(--gold);font-size:17px;line-height:1.55}
+.sum,.fact,.modl{background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.fact b{color:var(--gold)}
+.ch{background:rgba(255,255,255,.035);border-color:var(--line);font-weight:600;transition:border-color .2s,background .2s}
+.ch:not(:disabled):not(.go):hover{border-color:rgba(230,178,100,.55);background:rgba(230,178,100,.07)}
+.ch small{color:var(--mute)}
+.dl.up,.tag.up{background:#15301f;color:#8fe0a8}.dl.dn,.tag.dn{background:#3a1a17;color:#ff9a8f}
+/* фото-сцени */
+.evart{margin:-18px -18px 16px;overflow:hidden;border-radius:16px 16px 0 0}
+.evart .ph,.evart .scn{width:100%;aspect-ratio:16/8;height:auto;object-fit:cover;display:block}
+.evart .scn{filter:saturate(.62) brightness(.72) contrast(1.08)}
+.evart::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,16,.15),transparent 45%,#131a25 99%)}
+.evart .ph{animation:kb 18s ease-out both}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.evwho{z-index:2;border-color:#131a25;box-shadow:0 0 0 2px var(--gold),0 6px 20px rgba(0,0,0,.5)}
+/* меню */
+.start{background:radial-gradient(900px 500px at 50% 0,#17233a,transparent 70%),#05080d}
+.start .mcard{background:linear-gradient(180deg,#0f151f,#0b1018);color:var(--ink);--bg:#0a0e15;--line:rgba(214,226,242,.1);--mute:#98a3b3;--kup:#e6b264;--kupbg:#2a2214}
+.start .ch{background:rgba(255,255,255,.04);color:var(--ink);border-color:rgba(214,226,242,.1)}
+.start .ch.go{background:var(--gold);color:#1d1408}
+.keyart{position:relative;overflow:hidden;border-radius:16px 16px 0 0}
+.keyart .ph.key{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:16px 16px 0 0;animation:kb 24s ease-out both}
+.keyart .key{filter:saturate(.7) brightness(.8)}
+.keyart::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 35%,rgba(11,16,24,.6) 70%,#0f151f)}
+.keyart .kick{position:absolute;left:18px;right:18px;bottom:14px;z-index:2;font:600 11.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);line-height:1.3}
+.big{font:400 clamp(48px,14vw,78px)/.95 "Old Standard TT",Georgia,serif;letter-spacing:-.02em;text-align:left;margin:4px 0 10px}
+.big b{color:var(--gold);font-weight:400;font-style:italic}
+.start p{color:#b9c3d1}
+.rate0{font-family:"JetBrains Mono",monospace;color:var(--gold2);text-align:left;text-shadow:0 0 18px rgba(230,178,100,.25)}
+.ch.daily{background:linear-gradient(90deg,#2a2010,#3a2c12)!important;border-color:rgba(230,178,100,.5)!important}
+.qc,.chc{background:rgba(255,255,255,.04);border-color:rgba(214,226,242,.12);color:var(--ink)}
+.qc:hover,.qc:focus-visible,.chc.on{border-color:var(--gold)}
+.chc.on{background:rgba(230,178,100,.08)}
+.chips.qmode .chip.on{background:var(--gold);border-color:var(--gold);color:#1d1408}
+.dots i.on{background:var(--gold)}
+.cpg .mh{background:#1a2333}
+/* ===== Пролог ===== */
+#prolog{position:fixed;inset:0;z-index:60;background:#05080d;display:flex;flex-direction:column;justify-content:flex-end;color:#e3e8ef}
+#prolog[hidden]{display:none}
+body.plg-on{overflow:hidden}
+.plg-img{position:absolute;inset:0;overflow:hidden}
+.plg-img img,.plg-img svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%;animation:kb2 14s ease-out both}
+.plg-img svg{filter:saturate(.6) brightness(.6)}
+.plg-img::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 35%,transparent 40%,rgba(5,8,13,.8)),linear-gradient(180deg,rgba(5,8,13,.2),transparent 40%,rgba(5,8,13,.92) 82%)}
+@keyframes kb2{from{transform:scale(1.12) translate(1.5%,1%)}to{transform:scale(1) translate(0,0)}}
+.plg-bar{position:relative;z-index:2;display:flex;gap:6px;max-width:760px;width:calc(100% - 32px);margin:0 auto 12px}
+.plg-bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.plg-bar i.on{background:var(--gold)}
+.plg-bar i.cur::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:seg 6s linear both}
+@keyframes seg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.plg-box{position:relative;z-index:2;max-width:760px;width:calc(100% - 24px);margin:0 auto calc(16px + env(safe-area-inset-bottom));background:rgba(10,14,21,.86);backdrop-filter:blur(10px);border:1px solid rgba(214,226,242,.1);border-radius:14px;padding:16px 18px;animation:up .6s ease-out both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.plg-k{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.plg-k i{font:italic 400 17px "Old Standard TT",Georgia,serif;color:var(--gold)}
+.plg-k span{border:1px solid rgba(230,178,100,.45);border-radius:4px;padding:2px 7px}
+.plg-box p{font:400 clamp(17px,2.4vw,20px)/1.6 "Old Standard TT",Georgia,serif;margin:0 0 14px;color:#e8edf3}
+.plg-box p em{color:var(--gold2);font-style:normal}
+.plg-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pb{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(214,226,242,.14);background:rgba(255,255,255,.05);color:#e3e8ef;font:600 14px "Golos Text",sans-serif}
+.pb.pri{background:var(--gold);color:#1d1408;border-color:var(--gold);box-shadow:0 0 24px rgba(230,178,100,.25)}
+.pb kbd{font:600 10px "JetBrains Mono",monospace;border:1px solid rgba(29,20,8,.35);border-radius:4px;padding:1px 5px;margin-left:6px;opacity:.75}
+@media(max-width:560px){.pb kbd{display:none}.plg-btns .pb{flex:1 1 auto}.big{font-size:clamp(44px,15vw,64px)}}
+@media (prefers-reduced-motion:reduce){.evart .ph,.keyart .ph.key,.plg-img img,.plg-img svg,.plg-box,.plg-bar i.cur::after{animation:none}}
 </style>
 </head>
 <body>
@@ -376,6 +507,7 @@ details.grp:not([open])>summary::after{content:" ▸"}
 <div id="flip" hidden aria-hidden="true"></div>
 <div class="pop" id="pop" hidden></div>
 <div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
+<div id="prolog" hidden></div>
 <script src="core.js"></script>
 <script src="events.js"></script>
 <script src="events2.js"></script>
